@@ -3,3 +3,6 @@
 __pycache__/
 node_modules/
 .github/modernize/
+# Local development files
+MergeMind/
+.pytest_cache/
