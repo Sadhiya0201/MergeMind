@@ -5,3 +5,5 @@ pytest==9.2.0
 
 fastapi
 uvicorn[standard]
+
+psycopg[binary]>=3.2,<4

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,6 +16,7 @@
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,sans-serif}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
 .app{display:flex;min-height:100vh}
 .sidebar{width:250px;background:#fff;border-right:1px solid var(--border);padding:23px 15px;display:flex;flex-direction:column;flex-shrink:0}
 .brand{display:flex;align-items:center;gap:11px;padding:0 10px 30px}
@@ -40,10 +42,9 @@ h1{font-size:27px;letter-spacing:-.7px;margin:7px 0}
 .subtitle{font-size:13px;color:var(--muted);line-height:1.6}
 .primary{border:0;background:var(--blue);color:white;padding:11px 17px;border-radius:6px;font-size:13px;font-weight:600}
 .primary:hover{background:var(--blue-dark)}
-.primary:disabled{opacity:.55;cursor:wait}
 .secondary{border:1px solid var(--border);background:#fff;color:var(--text);padding:9px 14px;border-radius:6px;font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}
-.stat-card,.panel,.finding{background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow)}
+.stat-card,.panel,.finding,.record{background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow)}
 .stat-card{padding:19px}
 .stat-label{font-size:12px;color:var(--muted)}
 .stat-value{font-size:25px;font-weight:650;margin-top:10px}
@@ -58,7 +59,7 @@ label{display:block;font-size:12px;font-weight:600;margin-bottom:8px;color:#3543
 input,textarea{width:100%;border:1px solid #d6dee8;background:#fff;border-radius:6px;padding:11px 12px;color:var(--text);font-size:13px;outline:none}
 input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,105,170,.1)}
 textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-height:1.6;background:#fbfcfe}
-.form-actions{display:flex;align-items:center;gap:12px}
+.form-actions,.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .status{font-size:12px;color:var(--muted);white-space:pre-wrap;margin-top:15px}
 .status:empty{display:none}
 .findings-heading{font-size:17px;margin:26px 0 14px}
@@ -66,10 +67,10 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
 .finding-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .severity{font-size:10px;font-weight:700;letter-spacing:.5px;padding:5px 8px;border-radius:4px;background:#fff2db;color:#946000}
 .finding h3{font-size:16px;margin:13px 0 7px}
-.file-name{font-size:11px;color:var(--muted)}
+.file-name,.meta{font-size:11px;color:var(--muted)}
 .finding p{font-size:13px;line-height:1.65}
 .recommendation{background:#f5f8fc;border-left:3px solid var(--blue);padding:12px 14px;border-radius:0 5px 5px 0;margin-top:13px;font-size:12px;line-height:1.6}
-.tag{display:inline-block;background:#eef2f7;color:#566579;padding:5px 8px;border-radius:4px;font-size:10px;margin-top:10px}
+.tag{display:inline-block;background:#eef2f7;color:#566579;padding:5px 8px;border-radius:4px;font-size:10px;margin:8px 5px 0 0}
 .evidence{background:#f0f7fd;border:1px solid #dcebf8;padding:11px 13px;margin-top:12px;border-radius:6px;font-size:12px;line-height:1.6;color:#365c7c}
 .feedback{border-top:1px solid var(--border);margin-top:18px;padding-top:15px}
 .feedback-title{font-size:12px;font-weight:600;margin-bottom:10px}
@@ -80,7 +81,15 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
 .feedback-message{font-size:12px;color:var(--green);margin-top:10px}
 .empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
 .placeholder{background:#fff;border:1px solid var(--border);border-radius:9px;padding:35px;text-align:center}
-.placeholder-icon{font-size:30px;margin-bottom:12px}
+.record{padding:19px;margin-bottom:12px}
+.record h3{font-size:15px;margin:0 0 8px}
+.record p{font-size:13px;line-height:1.6;color:#536276;white-space:pre-wrap;overflow-wrap:anywhere}
+.record-details{margin-top:13px;padding-top:12px;border-top:1px solid var(--border)}
+.record-details pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9fc;padding:12px;border-radius:6px;font-size:11px;max-height:300px;overflow:auto}
+.search-row{display:flex;gap:10px;margin-bottom:17px}
+.search-row input{flex:1;min-width:0}
+.notice{padding:12px 14px;border-radius:6px;background:#f0f7fd;color:#365c7c;font-size:12px;line-height:1.6;margin-bottom:16px}
+.error{color:var(--red)}
 .footer{text-align:center;color:#8995a5;font-size:11px;padding:24px}
 .view{display:none}.view.active{display:block}
 @media(max-width:760px){
@@ -90,6 +99,7 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
  .topbar{padding:0 16px}.content{padding:24px 15px}
  .stats{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}
  .field.full{grid-column:auto}.page-heading{align-items:flex-start;flex-direction:column}
+ .search-row{flex-direction:column}
 }
 </style>
 </head>
@@ -108,7 +118,7 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
   <button class="nav-button" data-view="history"><span class="nav-icon">~</span><span class="nav-text">Review history</span></button>
   <div class="nav-label">PREFERENCES</div>
   <button class="nav-button" data-view="settings"><span class="nav-icon">#</span><span class="nav-text">Settings</span></button>
-  <div class="sidebar-bottom"><div class="memory-status"><span class="dot"></span> Hindsight integration configured</div></div>
+  <div class="sidebar-bottom"><div class="memory-status"><span class="dot"></span> Memory services configured</div></div>
 </aside>
 
 <div class="main">
@@ -124,21 +134,22 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
     <button class="primary" onclick="showView('review')">+ New code review</button>
   </div>
   <div class="stats">
-    <div class="stat-card"><div class="stat-label">Reviews this session</div><div class="stat-value" id="reviewCount">0</div><div class="stat-note">Reviews completed in this browser session</div></div>
-    <div class="stat-card"><div class="stat-label">Findings generated</div><div class="stat-value" id="findingCount">0</div><div class="stat-note">Findings returned by the review engine</div></div>
-    <div class="stat-card"><div class="stat-label">Feedback submitted</div><div class="stat-value" id="feedbackCount">0</div><div class="stat-note">Developer decisions saved this session</div></div>
+    <div class="stat-card"><div class="stat-label">Reviews saved</div><div class="stat-value" id="reviewCount">—</div><div class="stat-note">Total reviews in PostgreSQL</div></div>
+    <div class="stat-card"><div class="stat-label">Findings generated</div><div class="stat-value" id="findingCount">—</div><div class="stat-note">Findings across saved reviews</div></div>
+    <div class="stat-card"><div class="stat-label">Feedback submitted</div><div class="stat-value" id="feedbackCount">—</div><div class="stat-note">Developer decisions saved in PostgreSQL</div></div>
   </div>
   <div class="panel">
-    <h2 class="panel-heading">Start a code review</h2>
-    <p class="panel-description">Submit a code diff to receive AI-powered findings informed by relevant team memories.</p>
-    <button class="primary" onclick="showView('review')">Open review workspace</button>
+    <h2 class="panel-heading">Persistent workspace</h2>
+    <p class="panel-description" id="statsStatus">Loading database statistics...</p>
+    <div class="toolbar">
+      <button class="secondary" onclick="loadStats()">Refresh statistics</button>
+      <button class="secondary" onclick="showView('history')">View review history</button>
+    </div>
   </div>
   <div class="panel">
     <h2 class="panel-heading">How MergeMind works</h2>
-    <p class="panel-description">Groq analyzes code changes. Hindsight retrieves relevant team experiences. Developer feedback is retained to inform future reviews.</p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <span class="tag">01 · Retrieve memory</span><span class="tag">02 · Review code</span><span class="tag">03 · Learn from feedback</span>
-    </div>
+    <p class="panel-description">Groq analyzes code changes. Hindsight retrieves relevant team experiences. PostgreSQL stores the chronological review history and developer feedback.</p>
+    <span class="tag">01 · Retrieve memory</span><span class="tag">02 · Review code</span><span class="tag">03 · Save feedback</span>
   </div>
 </section>
 
@@ -159,18 +170,34 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
 </section>
 
 <section class="view" id="view-memory">
-  <div class="page-heading"><div><div class="eyebrow">INTELLIGENCE</div><h1>Team memory</h1><div class="subtitle">Shared experiences that help guide future code reviews.</div></div></div>
-  <div class="placeholder"><div class="placeholder-icon">◈</div><h2>Memory explorer is not connected yet</h2><p class="subtitle">Hindsight memory retrieval and feedback are active in the review workflow. A browsable memory explorer requires an additional backend endpoint.</p></div>
+  <div class="page-heading"><div><div class="eyebrow">INTELLIGENCE</div><h1>Team memory</h1><div class="subtitle">Search the team's retained review experiences and decisions.</div></div></div>
+  <div class="panel">
+    <h2 class="panel-heading">Search Hindsight memory</h2>
+    <p class="panel-description">This is semantic memory retrieval, not a complete chronological archive. Use Review History for every saved review.</p>
+    <div class="search-row">
+      <input id="memoryQuery" placeholder="e.g. How does our team handle SQL injection?" aria-label="Search team memory">
+      <button class="primary" id="memorySearchButton" onclick="searchMemory()">Search memory</button>
+    </div>
+    <div id="memoryStatus" class="status" role="status"></div>
+    <div id="memoryResults"></div>
+  </div>
 </section>
 
 <section class="view" id="view-history">
-  <div class="page-heading"><div><div class="eyebrow">ACTIVITY</div><h1>Review history</h1><div class="subtitle">A place for past code review sessions.</div></div></div>
-  <div class="placeholder"><div class="placeholder-icon">◷</div><h2>Review history is not connected yet</h2><p class="subtitle">The current backend does not expose a persistent review-history endpoint. This section will be connected when that feature is implemented.</p></div>
+  <div class="page-heading">
+    <div><div class="eyebrow">ACTIVITY</div><h1>Review history</h1><div class="subtitle">Chronological history of reviews saved in PostgreSQL.</div></div>
+    <button class="secondary" onclick="loadHistory(true)">Refresh history</button>
+  </div>
+  <div class="notice">Review History is the persistent record. It remains available after refreshing the page or restarting the application.</div>
+  <div id="historyStatus" class="status" role="status"></div>
+  <div id="historyResults"></div>
+  <div class="toolbar"><button class="secondary" id="loadMoreButton" onclick="loadMoreHistory()" hidden>Load more</button></div>
 </section>
 
 <section class="view" id="view-settings">
   <div class="page-heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><div class="subtitle">Current application configuration.</div></div></div>
-  <div class="panel"><h2 class="panel-heading">AI review services</h2><p class="panel-description">Review generation: Groq API<br>Team memory: Hindsight<br>Feedback: Developer accept/reject decisions with explanations</p><span class="tag">Configured in local environment</span></div>
+  <div class="panel"><h2 class="panel-heading">AI review services</h2><p class="panel-description">Review generation: Groq API<br>Semantic team memory: Hindsight<br>Review history and feedback: PostgreSQL</p><span class="tag">Server-side environment configuration</span></div>
+  <div class="panel"><h2 class="panel-heading">Storage architecture</h2><p class="panel-description">PostgreSQL stores reviews, findings and developer feedback. Hindsight retains experiences for relevance-based retrieval during future code reviews.</p></div>
 </section>
 </div>
 <footer class="footer">MergeMind · AI code review powered by Groq and Hindsight</footer>
@@ -180,9 +207,15 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
 <script>
 let currentDocumentId = "";
 let currentFilename = "";
-let reviewCount = 0;
-let findingCount = 0;
-let feedbackCount = 0;
+let historyOffset = 0;
+const HISTORY_PAGE_SIZE = 20;
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
 
 function showView(name) {
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -191,23 +224,48 @@ function showView(name) {
   if (target) target.classList.add("active");
   const labels = {dashboard:"Dashboard",review:"Code review",memory:"Team memory",history:"Review history",settings:"Settings"};
   document.getElementById("breadcrumb").textContent = labels[name] || "Dashboard";
+
+  if (name === "dashboard") loadStats();
+  if (name === "history") loadHistory(true);
+  if (name === "memory" && !document.getElementById("memoryResults").childElementCount) {
+    document.getElementById("memoryStatus").textContent = "Enter a question above to search retained team memories.";
+  }
 }
 
 document.querySelectorAll(".nav-button").forEach(button => {
   button.addEventListener("click", () => showView(button.dataset.view));
 });
 
-function element(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
+async function apiRequest(url, options = {}) {
+  const response = await fetch(url, options);
+  let data;
+  try { data = await response.json(); }
+  catch { throw new Error("The server returned an unreadable response."); }
+  if (!response.ok) {
+    const detail = typeof data.detail === "string" ? data.detail : "Request failed.";
+    throw new Error(detail);
+  }
+  return data;
 }
 
-function updateStats() {
-  document.getElementById("reviewCount").textContent = reviewCount;
-  document.getElementById("findingCount").textContent = findingCount;
-  document.getElementById("feedbackCount").textContent = feedbackCount;
+function formatDate(value) {
+  if (!value) return "Date unavailable";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+}
+
+async function loadStats() {
+  const status = document.getElementById("statsStatus");
+  status.textContent = "Loading persistent database statistics...";
+  try {
+    const data = await apiRequest("/api/stats");
+    document.getElementById("reviewCount").textContent = data.review_count ?? 0;
+    document.getElementById("findingCount").textContent = data.finding_count ?? 0;
+    document.getElementById("feedbackCount").textContent = data.feedback_count ?? 0;
+    status.textContent = "Statistics loaded from PostgreSQL.";
+  } catch (error) {
+    status.textContent = "Could not load database statistics: " + error.message;
+  }
 }
 
 function clearReview() {
@@ -216,6 +274,8 @@ function clearReview() {
   document.getElementById("diff").value = "";
   document.getElementById("status").textContent = "";
   document.getElementById("results").replaceChildren();
+  currentDocumentId = "";
+  currentFilename = "";
 }
 
 async function runReview() {
@@ -231,69 +291,33 @@ async function runReview() {
 
   button.disabled = true;
   results.replaceChildren();
-  status.textContent = "Reviewing code and retrieving team memories...";
+  status.textContent = "Reviewing code, retrieving memories and saving the review...";
   currentFilename = document.getElementById("filename").value.trim() || "unknown";
 
   try {
-    const response = await fetch("/api/review", {
+    const data = await apiRequest("/api/review", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({diff,filename:currentFilename,context:document.getElementById("context").value})
+      body:JSON.stringify({
+        diff,
+        filename:currentFilename,
+        context:document.getElementById("context").value
+      })
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || "Review failed.");
 
     currentDocumentId = data.document_id;
-    reviewCount++;
     const findings = Array.isArray(data.findings) ? data.findings : [];
-    findingCount += findings.length;
-    updateStats();
-    status.textContent = data.summary || "Review completed.";
+    status.textContent = (data.summary || "Review completed.") +
+      "\nReview ID: " + currentDocumentId +
+      "\nThe backend returned success after saving the review.";
 
     if (!findings.length) {
       results.appendChild(element("div","panel empty","No findings were reported for this diff."));
-      return;
+    } else {
+      results.appendChild(element("h2","findings-heading","Review findings (" + findings.length + ")"));
+      findings.forEach(finding => renderFinding(finding));
     }
-
-    results.appendChild(element("h2","findings-heading","Review findings (" + findings.length + ")"));
-
-    findings.forEach(finding => {
-      const card = element("article","finding");
-      const top = element("div","finding-top");
-      top.appendChild(element("span","severity",(finding.severity || "info").toUpperCase()));
-      top.appendChild(element("span","file-name",finding.file || currentFilename));
-      card.appendChild(top);
-      card.appendChild(element("h3","",finding.title || "Review finding"));
-      card.appendChild(element("p","",finding.problem || ""));
-      const recommendation = element("div","recommendation");
-      recommendation.appendChild(element("strong","", "Recommendation: "));
-      recommendation.appendChild(document.createTextNode(finding.recommendation || "No recommendation provided."));
-      card.appendChild(recommendation);
-      card.appendChild(element("span","tag",finding.basis || "general_best_practice"));
-
-      (finding.historical_evidence || []).forEach(item => {
-        card.appendChild(element("div","evidence","Historical team evidence: " + item));
-      });
-
-      const feedback = element("div","feedback");
-      feedback.appendChild(element("div","feedback-title","Was this suggestion useful? Teach your team memory."));
-      const explanation = element("input","");
-      explanation.placeholder = "Explain why you accepted or rejected this suggestion";
-      explanation.setAttribute("aria-label","Feedback explanation");
-      feedback.appendChild(explanation);
-
-      const actions = element("div","feedback-actions");
-      const accepted = element("button","accept","Accept");
-      const rejected = element("button","reject","Reject");
-      accepted.type = "button";
-      rejected.type = "button";
-      accepted.onclick = () => sendFeedback(finding,"accepted",explanation,accepted,rejected);
-      rejected.onclick = () => sendFeedback(finding,"rejected",explanation,accepted,rejected);
-      actions.append(accepted,rejected);
-      feedback.appendChild(actions);
-      card.appendChild(feedback);
-      results.appendChild(card);
-    });
+    loadStats();
   } catch (error) {
     status.textContent = "Error: " + error.message;
   } finally {
@@ -301,18 +325,57 @@ async function runReview() {
   }
 }
 
-async function sendFeedback(finding, decision, explanation, acceptButton, rejectButton) {
+function renderFinding(finding) {
+  const card = element("article","finding");
+  const top = element("div","finding-top");
+  top.appendChild(element("span","severity",(finding.severity || "info").toUpperCase()));
+  top.appendChild(element("span","file-name",finding.file || currentFilename));
+  card.appendChild(top);
+  card.appendChild(element("h3","",finding.title || "Review finding"));
+  card.appendChild(element("p","",finding.problem || ""));
+  const recommendation = element("div","recommendation");
+  recommendation.appendChild(element("strong","", "Recommendation: "));
+  recommendation.appendChild(document.createTextNode(finding.recommendation || "No recommendation provided."));
+  card.appendChild(recommendation);
+  card.appendChild(element("span","tag",finding.basis || "general_best_practice"));
+
+  (finding.historical_evidence || []).forEach(item => {
+    card.appendChild(element("div","evidence","Historical team evidence: " + item));
+  });
+
+  const feedback = element("div","feedback");
+  feedback.appendChild(element("div","feedback-title","Was this suggestion useful? Teach your team memory."));
+  const explanation = element("input","");
+  explanation.placeholder = "Explain why you accepted or rejected this suggestion";
+  explanation.setAttribute("aria-label","Feedback explanation");
+  feedback.appendChild(explanation);
+
+  const actions = element("div","feedback-actions");
+  const accepted = element("button","accept","Accept");
+  const rejected = element("button","reject","Reject");
+  accepted.type = rejected.type = "button";
+  accepted.onclick = () => sendFeedback(finding,"accepted",explanation,accepted,rejected,feedback);
+  rejected.onclick = () => sendFeedback(finding,"rejected",explanation,accepted,rejected,feedback);
+  actions.append(accepted,rejected);
+  feedback.appendChild(actions);
+  card.appendChild(feedback);
+  document.getElementById("results").appendChild(card);
+}
+
+async function sendFeedback(finding, decision, explanation, acceptButton, rejectButton, container) {
   const reason = explanation.value.trim();
   if (!reason) {
     alert("Please explain your decision before submitting feedback.");
     return;
   }
+  if (!currentDocumentId) {
+    alert("There is no saved review ID for this finding. Please run the review again.");
+    return;
+  }
 
-  acceptButton.disabled = true;
-  rejectButton.disabled = true;
-
+  acceptButton.disabled = rejectButton.disabled = true;
   try {
-    const response = await fetch("/api/feedback", {
+    const data = await apiRequest("/api/feedback", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
@@ -325,23 +388,163 @@ async function sendFeedback(finding, decision, explanation, acceptButton, reject
         filename:currentFilename
       })
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || "Feedback failed.");
 
-    feedbackCount++;
-    updateStats();
-    explanation.value = "";
     explanation.disabled = true;
-    acceptButton.disabled = true;
-    rejectButton.disabled = true;
+    explanation.value = "";
     explanation.placeholder = "Feedback saved: " + decision;
-    explanation.insertAdjacentElement("afterend",element("p","feedback-message",data.message || "Developer feedback stored in team memory."));
+    container.appendChild(element("p","feedback-message",data.message || "Feedback saved."));
+    if (data.memory_status === "sync_failed") {
+      container.appendChild(element("p","status","PostgreSQL saved the feedback, but Hindsight synchronization failed. Check the backend logs."));
+    } else if (data.memory_status === "saved") {
+      container.appendChild(element("p","feedback-message","Hindsight memory synchronization reported success."));
+    }
+    loadStats();
   } catch (error) {
-    alert(error.message);
-    acceptButton.disabled = false;
-    rejectButton.disabled = false;
+    alert("Feedback was not confirmed as saved: " + error.message);
+    acceptButton.disabled = rejectButton.disabled = false;
   }
 }
+
+function renderHistoryRecord(review) {
+  const card = element("article","record");
+  card.appendChild(element("h3", "", review.filename || "Unnamed file"));
+  card.appendChild(element("div","meta","Saved: " + formatDate(review.created_at)));
+  card.appendChild(element("div","meta","Review ID: " + review.document_id));
+  card.appendChild(element("p","",review.summary || "No summary available."));
+  const findings = Array.isArray(review.findings) ? review.findings : [];
+  card.appendChild(element("span","tag",findings.length + " findings"));
+  card.appendChild(element("span","tag",(review.feedback_count ?? 0) + " feedback entries"));
+
+  const detailsButton = element("button","secondary","View review details");
+  detailsButton.type = "button";
+  const details = element("div","record-details");
+  details.hidden = true;
+  detailsButton.onclick = async () => {
+    if (!details.dataset.loaded) {
+      details.textContent = "Loading saved review details...";
+      try {
+        const full = await apiRequest("/api/reviews/" + encodeURIComponent(review.document_id));
+        details.replaceChildren();
+        details.appendChild(element("h4","","Original code diff"));
+        const pre = element("pre","",full.code_diff || "No code diff returned.");
+        details.appendChild(pre);
+        details.appendChild(element("h4","","Findings"));
+        const fullFindings = Array.isArray(full.findings) ? full.findings : [];
+        if (!fullFindings.length) details.appendChild(element("p","","No findings recorded."));
+        fullFindings.forEach(f => {
+          const item = element("div","record");
+          item.appendChild(element("strong","",f.title || "Finding"));
+          item.appendChild(element("p","",f.problem || ""));
+          item.appendChild(element("p","", "Recommendation: " + (f.recommendation || "Not provided")));
+          details.appendChild(item);
+        });
+        details.appendChild(element("h4","","Developer feedback"));
+        const feedbackItems = Array.isArray(full.feedback) ? full.feedback : [];
+        if (!feedbackItems.length) details.appendChild(element("p","","No feedback recorded."));
+        feedbackItems.forEach(f => {
+          const item = element("div","record");
+          item.appendChild(element("strong","",String(f.decision || "decision").toUpperCase() + " — " + (f.finding_title || "Finding")));
+          item.appendChild(element("p","",f.explanation || ""));
+          item.appendChild(element("div","meta",formatDate(f.created_at)));
+          details.appendChild(item);
+        });
+        details.dataset.loaded = "true";
+      } catch (error) {
+        details.textContent = "Could not load review details: " + error.message;
+      }
+    }
+    details.hidden = !details.hidden;
+    detailsButton.textContent = details.hidden ? "View review details" : "Hide review details";
+  };
+  card.append(detailsButton,details);
+  return card;
+}
+
+async function loadHistory(reset = false) {
+  const status = document.getElementById("historyStatus");
+  const results = document.getElementById("historyResults");
+  const moreButton = document.getElementById("loadMoreButton");
+  if (reset) {
+    historyOffset = 0;
+    results.replaceChildren();
+  }
+  status.textContent = "Loading saved reviews from PostgreSQL...";
+  moreButton.hidden = true;
+
+  try {
+    const data = await apiRequest("/api/reviews?limit=" + HISTORY_PAGE_SIZE + "&offset=" + historyOffset);
+    const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+    if (reset && reviews.length === 0) {
+      results.appendChild(element("div","panel empty","No saved reviews yet. Complete a code review to see it here."));
+    } else {
+      reviews.forEach(review => results.appendChild(renderHistoryRecord(review)));
+    }
+    historyOffset += reviews.length;
+    status.textContent = "Showing " + Math.min(historyOffset, data.total ?? historyOffset) +
+      " of " + (data.total ?? historyOffset) + " saved reviews.";
+    moreButton.hidden = historyOffset >= (data.total ?? historyOffset) || reviews.length === 0;
+  } catch (error) {
+    status.textContent = "Could not load review history: " + error.message;
+  }
+}
+
+function loadMoreHistory() {
+  loadHistory(false);
+}
+
+async function searchMemory() {
+  const queryInput = document.getElementById("memoryQuery");
+  const button = document.getElementById("memorySearchButton");
+  const status = document.getElementById("memoryStatus");
+  const resultsBox = document.getElementById("memoryResults");
+  const query = queryInput.value.trim();
+
+  if (!query) {
+    status.textContent = "Enter a question or topic to search team memory.";
+    return;
+  }
+
+  button.disabled = true;
+  resultsBox.replaceChildren();
+  status.textContent = "Searching Hindsight for relevant team memories...";
+
+  try {
+    const data = await apiRequest("/api/memories/recall?q=" + encodeURIComponent(query));
+    const memories = Array.isArray(data.results) ? data.results :
+      Array.isArray(data.memories) ? data.memories : [];
+
+    if (!memories.length) {
+      status.textContent = "The search completed, but no matching memories were returned.";
+      return;
+    }
+
+    status.textContent = "Hindsight returned " + memories.length + " relevant memory result(s).";
+    memories.forEach(memory => {
+      const card = element("article","record");
+      card.appendChild(element("h3","",memory.type || "Team memory"));
+      card.appendChild(element("p","",memory.text || memory.content || "No memory text was returned."));
+      if (memory.document_id) card.appendChild(element("div","meta","Review ID: " + memory.document_id));
+      if (memory.context) card.appendChild(element("div","meta","Context: " + memory.context));
+      if (memory.occurred_start || memory.mentioned_at) {
+        card.appendChild(element("div","meta","Date: " + formatDate(memory.occurred_start || memory.mentioned_at)));
+      }
+      if (Array.isArray(memory.tags)) {
+        memory.tags.forEach(tag => card.appendChild(element("span","tag",tag)));
+      }
+      resultsBox.appendChild(card);
+    });
+  } catch (error) {
+    status.textContent = "Memory search failed: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+document.getElementById("memoryQuery").addEventListener("keydown", event => {
+  if (event.key === "Enter") searchMemory();
+});
+
+loadStats();
 </script>
 </body>
 </html>
