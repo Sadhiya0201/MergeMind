@@ -4,7 +4,7 @@ import secrets
 import uuid
 from typing import Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
@@ -19,30 +19,6 @@ app = FastAPI(
     description="AI code review with persistent team memory",
     version="1.0.0",
 )
-
-
-def verify_access_password(
-    x_mergemind_password: str | None = Header(default=None),
-):
-    configured_password = os.getenv("MERGEMIND_ACCESS_PASSWORD")
-
-    if not configured_password:
-        raise HTTPException(
-            status_code=503,
-            detail="Service access is not configured.",
-        )
-
-    if (
-        not x_mergemind_password
-        or not secrets.compare_digest(
-            x_mergemind_password,
-            configured_password,
-        )
-    ):
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid access password.",
-        )
 
 
 class ReviewRequest(BaseModel):
@@ -60,13 +36,12 @@ class FeedbackRequest(BaseModel):
     document_id: str = Field(min_length=1, max_length=100)
     filename: str = Field(default="unknown", max_length=255)
 
-
 @app.get("/api/health")
 def health():
     return {"status": "healthy", "application": "MergeMind"}
 
 
-@app.post("/api/review", dependencies=[Depends(verify_access_password)])
+@app.post("/api/review")
 def review_code(request: ReviewRequest):
     engine = None
 
@@ -100,7 +75,7 @@ def review_code(request: ReviewRequest):
                 logger.exception("Could not close review engine")
 
 
-@app.post("/api/feedback", dependencies=[Depends(verify_access_password)])
+@app.post("/api/feedback")
 def submit_feedback(request: FeedbackRequest):
     feedback = None
 
@@ -241,13 +216,13 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
     <div><div class="brand-name">MergeMind</div><div class="brand-sub">Intelligent code review</div></div>
   </div>
   <div class="nav-label">WORKSPACE</div>
-  <button class="nav-button active" data-view="dashboard"><span class="nav-icon">▦</span><span class="nav-text">Dashboard</span></button>
-  <button class="nav-button" data-view="review"><span class="nav-icon">⌘</span><span class="nav-text">Code review</span></button>
+  <button class="nav-button active" data-view="dashboard"><span class="nav-icon">*</span><span class="nav-text">Dashboard</span></button>
+  <button class="nav-button" data-view="review"><span class="nav-icon">R</span><span class="nav-text">Code review</span></button>
   <div class="nav-label">INTELLIGENCE</div>
-  <button class="nav-button" data-view="memory"><span class="nav-icon">◈</span><span class="nav-text">Team memory</span></button>
-  <button class="nav-button" data-view="history"><span class="nav-icon">◷</span><span class="nav-text">Review history</span></button>
+  <button class="nav-button" data-view="memory"><span class="nav-icon">@</span><span class="nav-text">Team memory</span></button>
+  <button class="nav-button" data-view="history"><span class="nav-icon">~</span><span class="nav-text">Review history</span></button>
   <div class="nav-label">PREFERENCES</div>
-  <button class="nav-button" data-view="settings"><span class="nav-icon">⚙</span><span class="nav-text">Settings</span></button>
+  <button class="nav-button" data-view="settings"><span class="nav-icon">#</span><span class="nav-text">Settings</span></button>
   <div class="sidebar-bottom"><div class="memory-status"><span class="dot"></span> Hindsight integration configured</div></div>
 </aside>
 
@@ -261,7 +236,7 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
 <section class="view active" id="view-dashboard">
   <div class="page-heading">
     <div><div class="eyebrow">YOUR WORKSPACE</div><h1>Welcome to MergeMind</h1><div class="subtitle">Every review teaches. Every merge gets smarter.</div></div>
-    <button class="primary" onclick="showView('review')">＋ New code review</button>
+    <button class="primary" onclick="showView('review')">+ New code review</button>
   </div>
   <div class="stats">
     <div class="stat-card"><div class="stat-label">Reviews this session</div><div class="stat-value" id="reviewCount">0</div><div class="stat-note">Reviews completed in this browser session</div></div>
@@ -277,7 +252,7 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
     <h2 class="panel-heading">How MergeMind works</h2>
     <p class="panel-description">Groq analyzes code changes. Hindsight retrieves relevant team experiences. Developer feedback is retained to inform future reviews.</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <span class="tag">01 · Retrieve memory</span><span class="tag">02 · Review code</span><span class="tag">03 · Learn from feedback</span>
+      <span class="tag">01 | Retrieve memory</span><span class="tag">02 | Review code</span><span class="tag">03 | Learn from feedback</span>
     </div>
   </div>
 </section>
@@ -292,7 +267,7 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
       <div class="field"><label for="context">Additional context (optional)</label><input id="context" placeholder="What does this change do?"></div>
       <div class="field full"><label for="diff">Code diff</label><textarea id="diff" placeholder="Paste your code diff here..."></textarea></div>
     </div>
-    <div class="form-actions"><button class="primary" id="reviewButton" onclick="runReview()">Review code →</button><button class="secondary" onclick="clearReview()">Clear</button></div>
+    <div class="form-actions"><button class="primary" id="reviewButton" onclick="runReview()">Review code</button><button class="secondary" onclick="clearReview()">Clear</button></div>
     <div id="status" class="status" role="status"></div>
   </div>
   <section id="results" aria-live="polite"></section>
@@ -300,12 +275,12 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
 
 <section class="view" id="view-memory">
   <div class="page-heading"><div><div class="eyebrow">INTELLIGENCE</div><h1>Team memory</h1><div class="subtitle">Shared experiences that help guide future code reviews.</div></div></div>
-  <div class="placeholder"><div class="placeholder-icon">◈</div><h2>Memory explorer is not connected yet</h2><p class="subtitle">Hindsight memory retrieval and feedback are active in the review workflow. A browsable memory explorer requires an additional backend endpoint.</p></div>
+  <div class="placeholder"><div class="placeholder-icon">â—ˆ</div><h2>Memory explorer is not connected yet</h2><p class="subtitle">Hindsight memory retrieval and feedback are active in the review workflow. A browsable memory explorer requires an additional backend endpoint.</p></div>
 </section>
 
 <section class="view" id="view-history">
   <div class="page-heading"><div><div class="eyebrow">ACTIVITY</div><h1>Review history</h1><div class="subtitle">A place for past code review sessions.</div></div></div>
-  <div class="placeholder"><div class="placeholder-icon">◷</div><h2>Review history is not connected yet</h2><p class="subtitle">The current backend does not expose a persistent review-history endpoint. This section will be connected when that feature is implemented.</p></div>
+  <div class="placeholder"><div class="placeholder-icon">â—·</div><h2>Review history is not connected yet</h2><p class="subtitle">The current backend does not expose a persistent review-history endpoint. This section will be connected when that feature is implemented.</p></div>
 </section>
 
 <section class="view" id="view-settings">
@@ -313,7 +288,7 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
   <div class="panel"><h2 class="panel-heading">AI review services</h2><p class="panel-description">Review generation: Groq API<br>Team memory: Hindsight<br>Feedback: Developer accept/reject decisions with explanations</p><span class="tag">Configured in local environment</span></div>
 </section>
 </div>
-<footer class="footer">MergeMind · AI code review powered by Groq and Hindsight</footer>
+<footer class="footer">MergeMind | AI code review powered by Groq and Hindsight</footer>
 </div>
 </div>
 
@@ -350,15 +325,7 @@ function updateStats() {
   document.getElementById("feedbackCount").textContent = feedbackCount;
 }
 
-function getAccessPassword() {
-  let password = sessionStorage.getItem("mergemind_access_password");
-  if (!password) {
-    password = window.prompt("Enter your MergeMind access password:");
-    if (!password) throw new Error("Access password is required.");
-    sessionStorage.setItem("mergemind_access_password", password);
-  }
-  return password;
-}
+
 
 function clearReview() {
   document.getElementById("filename").value = "example.py";
@@ -387,12 +354,12 @@ async function runReview() {
   try {
     const response = await fetch("/api/review", {
       method:"POST",
-      headers:{"Content-Type":"application/json","X-MergeMind-Password":getAccessPassword()},
+      headers:{"Content-Type":"application/json"},
       body:JSON.stringify({diff,filename:currentFilename,context:document.getElementById("context").value})
     });
     const data = await response.json();
     if (!response.ok) {
-      if (response.status === 401) sessionStorage.removeItem("mergemind_access_password");
+
       throw new Error(data.detail || "Review failed.");
     }
 
@@ -404,7 +371,7 @@ async function runReview() {
     status.textContent = data.summary || "Review completed.";
 
     if (!findings.length) {
-      results.appendChild(element("div","panel empty","✓  No findings were reported for this diff."));
+      results.appendChild(element("div","panel empty","No findings were reported for this diff."));
       return;
     }
 
@@ -467,7 +434,7 @@ async function sendFeedback(finding, decision, explanation, acceptButton, reject
   try {
     const response = await fetch("/api/feedback", {
       method:"POST",
-      headers:{"Content-Type":"application/json","X-MergeMind-Password":getAccessPassword()},
+      headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         finding_title:finding.title || "Review finding",
         finding_problem:finding.problem || "Not provided",
@@ -480,7 +447,7 @@ async function sendFeedback(finding, decision, explanation, acceptButton, reject
     });
     const data = await response.json();
     if (!response.ok) {
-      if (response.status === 401) sessionStorage.removeItem("mergemind_access_password");
+
       throw new Error(data.detail || "Feedback failed.");
     }
 

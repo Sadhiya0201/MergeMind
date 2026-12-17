@@ -1,4 +1,4 @@
-﻿# MergeMind
+# MergeMind
 
 **Every review teaches. Every merge gets smarter.**
 
@@ -20,14 +20,14 @@ It retrieves relevant historical decisions, reviews code changes, presents struc
 
 ## How It Works
 
-Developer submits a code diff  
-→ Hindsight retrieves relevant team memories  
-→ Groq analyses the code  
-→ Evidence IDs are validated  
-→ Review findings are displayed  
-→ Developer accepts or rejects suggestions  
-→ Feedback is retained in Hindsight  
-→ Future reviews can use that experience.
+Developer submits a code diff
+â†’ Hindsight retrieves relevant team memories
+â†’ Groq analyses the code
+â†’ Evidence IDs are validated
+â†’ Review findings are displayed
+â†’ Developer accepts or rejects suggestions
+â†’ Feedback is retained in Hindsight
+â†’ Future reviews can use that experience.
 
 ## Technology Stack
 
@@ -43,13 +43,13 @@ Developer submits a code diff
 
 ## Architecture
 
-- `backend/app/main.py` — FastAPI application, API endpoints, and web interface.
-- `backend/app/frontend.html` — Fluent Design-inspired frontend source.
-- `backend/app/review/review_engine.py` — AI code review engine.
-- `backend/app/review/feedback_engine.py` — Developer feedback processing.
-- `backend/app/memory/hindsight_store.py` — Hindsight memory integration.
-- `backend/tests/` — Automated tests.
-- `poc/` — Proof-of-concept memory demonstration.
+- `backend/app/main.py` â€” FastAPI application, API endpoints, and web interface.
+- `backend/app/frontend.html` â€” Fluent Design-inspired frontend source.
+- `backend/app/review/review_engine.py` â€” AI code review engine.
+- `backend/app/review/feedback_engine.py` â€” Developer feedback processing.
+- `backend/app/memory/hindsight_store.py` â€” Hindsight memory integration.
+- `backend/tests/` â€” Automated tests.
+- `poc/` â€” Proof-of-concept memory demonstration.
 
 ## Local Setup
 
@@ -80,10 +80,9 @@ GROQ_API_KEY=your_groq_api_key
 HINDSIGHT_API_KEY=your_hindsight_api_key
 HINDSIGHT_BASE_URL=your_hindsight_base_url
 HINDSIGHT_BANK_ID=mergemind-team
-MERGEMIND_ACCESS_PASSWORD=your_private_access_password
 ```
 
-Never publish API keys or access passwords. Do not commit `.env` to GitHub.
+Never publish API keys. Do not commit `.env` to GitHub.
 
 ## Run the Application
 
@@ -97,17 +96,17 @@ Open the application:
 
 http://127.0.0.1:8000
 
-Enter the configured MergeMind access password when prompted to use code review and feedback.
+The application opens directly.
 
 ## API Endpoints
 
 | Endpoint | Purpose | Access |
 |---|---|---|
 | `GET /api/health` | Service health check | Public |
-| `POST /api/review` | Submit a code diff for review | Password required |
-| `POST /api/feedback` | Submit developer feedback | Password required |
+| `POST /api/review` | Submit a code diff for review | Public |
+| `POST /api/feedback` | Submit developer feedback | Public |
 
-Protected API requests use the `X-MergeMind-Password` header.
+The review and feedback API endpoints are publicly accessible for hackathon evaluation.
 
 ## Deployment
 
@@ -125,9 +124,7 @@ Configure the following environment variables in the hosting provider:
 - `HINDSIGHT_API_KEY`
 - `HINDSIGHT_BASE_URL`
 - `HINDSIGHT_BANK_ID`
-- `MERGEMIND_ACCESS_PASSWORD`
-
-Keep all credentials private. Share demo access credentials with authorised judges separately rather than publishing them in this repository.
+Keep API credentials private. The demo is publicly accessible for hackathon evaluation.
 
 ## Testing
 
