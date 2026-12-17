@@ -1,8 +1,10 @@
-# MergeMind
+﻿# MergeMind
 
 **Every review teaches. Every merge gets smarter.**
 
-MergeMind is an AI-powered code review prototype that combines Groq with Hindsight persistent team memory.
+MergeMind is an adaptive AI code review agent that uses Groq for code analysis and Hindsight for persistent team memory.
+
+It retrieves relevant historical decisions, reviews code changes, presents structured findings, and learns from developer feedback to inform future reviews.
 
 ## Features
 
@@ -10,57 +12,144 @@ MergeMind is an AI-powered code review prototype that combines Groq with Hindsig
 - Generates structured code review findings using Groq.
 - Distinguishes team precedent from general best practices.
 - Validates evidence IDs against retrieved memories.
-- Stores accepted and rejected developer feedback.
-- Recalls previous decisions to reflect team conventions.
+- Records accepted and rejected developer feedback.
+- Retains developer explanations in Hindsight.
+- Uses previously retained feedback to influence subsequent reviews.
+- Provides a web interface for submitting code diffs and reviewing findings.
+- Protects review and feedback API endpoints with shared-password access.
 
-## Architecture
+## How It Works
 
-Developer code diff → Hindsight recall → Groq review → Evidence validation → Developer feedback → Hindsight retention.
+Developer submits a code diff  
+→ Hindsight retrieves relevant team memories  
+→ Groq analyses the code  
+→ Evidence IDs are validated  
+→ Review findings are displayed  
+→ Developer accepts or rejects suggestions  
+→ Feedback is retained in Hindsight  
+→ Future reviews can use that experience.
 
-## Technology
+## Technology Stack
 
 - Python 3.13
+- FastAPI
+- Uvicorn
 - Groq API (`openai/gpt-oss-120b`)
 - Hindsight Cloud
 - hindsight-client
 - python-dotenv
+- Pydantic
 - pytest
 
-## Setup
+## Architecture
+
+- `backend/app/main.py` — FastAPI application, API endpoints, and web interface.
+- `backend/app/frontend.html` — Fluent Design-inspired frontend source.
+- `backend/app/review/review_engine.py` — AI code review engine.
+- `backend/app/review/feedback_engine.py` — Developer feedback processing.
+- `backend/app/memory/hindsight_store.py` — Hindsight memory integration.
+- `backend/tests/` — Automated tests.
+- `poc/` — Proof-of-concept memory demonstration.
+
+## Local Setup
+
+Clone the repository:
 
 ```powershell
 git clone https://github.com/Sadhiya0201/MergeMind.git
 cd MergeMind
+```
+
+Create and activate a virtual environment:
+
+```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```powershell
 python -m pip install -r requirements.txt
 ```
 
-Create a `.env` file with your own API credentials. Never publish API keys or commit `.env`.
+Create a `.env` file in the project root with your own credentials:
 
-## Run Tests
-
-```powershell
-python -m pytest backend\tests\test_evidence.py -v
-python -m backend.tests.test_review_engine
-python -m backend.tests.test_memory
-python -m backend.tests.test_feedback
-python -m backend.tests.test_feedback_recall
-python -m poc.smoke_test
+```env
+GROQ_API_KEY=your_groq_api_key
+HINDSIGHT_API_KEY=your_hindsight_api_key
+HINDSIGHT_BASE_URL=your_hindsight_base_url
+HINDSIGHT_BANK_ID=mergemind-team
+MERGEMIND_ACCESS_PASSWORD=your_private_access_password
 ```
 
-The evidence-validation suite passed all four tests. Additional integration scripts were manually executed with Groq and Hindsight.
+Never publish API keys or access passwords. Do not commit `.env` to GitHub.
+
+## Run the Application
+
+Start the FastAPI application:
+
+```powershell
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open the application:
+
+http://127.0.0.1:8000
+
+Enter the configured MergeMind access password when prompted to use code review and feedback.
+
+## API Endpoints
+
+| Endpoint | Purpose | Access |
+|---|---|---|
+| `GET /api/health` | Service health check | Public |
+| `POST /api/review` | Submit a code diff for review | Password required |
+| `POST /api/feedback` | Submit developer feedback | Password required |
+
+Protected API requests use the `X-MergeMind-Password` header.
+
+## Deployment
+
+MergeMind can be deployed as a Python Web Service on Render.
+
+Configuration:
+
+- Runtime: Python 3
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT`
+
+Configure the following environment variables in the hosting provider:
+
+- `GROQ_API_KEY`
+- `HINDSIGHT_API_KEY`
+- `HINDSIGHT_BASE_URL`
+- `HINDSIGHT_BANK_ID`
+- `MERGEMIND_ACCESS_PASSWORD`
+
+Keep all credentials private. Share demo access credentials with authorised judges separately rather than publishing them in this repository.
+
+## Testing
+
+Run the automated test suite:
+
+```powershell
+python -m pytest -q
+```
+
+The current automated test suite has passed four tests. Integration checks have also been performed with Groq and Hindsight.
 
 ## Current Limitations
 
-- This is currently a Python backend prototype.
-- No web frontend is implemented.
 - Automated GitHub pull-request integration is not implemented.
-- Evidence validation checks identity, not full semantic correctness.
-- A controlled before-and-after benchmark of learning from newly retained feedback remains future work.
+- Automatic code modification and merging are not implemented.
+- Access protection currently uses a shared password, not individual user accounts.
+- Rate limiting and individual usage controls are not yet implemented.
+- Evidence validation checks evidence identity, not full semantic correctness.
+- Feedback-driven improvement has been demonstrated through an example workflow; a controlled benchmark of learning effectiveness remains future work.
 
 ## Project Goal
 
-Turn code review history into reusable team knowledge.
+Turn code review history into reusable team knowledge, helping teams make more consistent and context-aware code review decisions.
 
 **Every review teaches. Every merge gets smarter.**

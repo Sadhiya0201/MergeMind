@@ -1,8 +1,10 @@
 import logging
+import os
+import secrets
 import uuid
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
@@ -17,6 +19,30 @@ app = FastAPI(
     description="AI code review with persistent team memory",
     version="1.0.0",
 )
+
+
+def verify_access_password(
+    x_mergemind_password: str | None = Header(default=None),
+):
+    configured_password = os.getenv("MERGEMIND_ACCESS_PASSWORD")
+
+    if not configured_password:
+        raise HTTPException(
+            status_code=503,
+            detail="Service access is not configured.",
+        )
+
+    if (
+        not x_mergemind_password
+        or not secrets.compare_digest(
+            x_mergemind_password,
+            configured_password,
+        )
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid access password.",
+        )
 
 
 class ReviewRequest(BaseModel):
@@ -40,7 +66,7 @@ def health():
     return {"status": "healthy", "application": "MergeMind"}
 
 
-@app.post("/api/review")
+@app.post("/api/review", dependencies=[Depends(verify_access_password)])
 def review_code(request: ReviewRequest):
     engine = None
 
@@ -74,7 +100,7 @@ def review_code(request: ReviewRequest):
                 logger.exception("Could not close review engine")
 
 
-@app.post("/api/feedback")
+@app.post("/api/feedback", dependencies=[Depends(verify_access_password)])
 def submit_feedback(request: FeedbackRequest):
     feedback = None
 
@@ -324,6 +350,16 @@ function updateStats() {
   document.getElementById("feedbackCount").textContent = feedbackCount;
 }
 
+function getAccessPassword() {
+  let password = sessionStorage.getItem("mergemind_access_password");
+  if (!password) {
+    password = window.prompt("Enter your MergeMind access password:");
+    if (!password) throw new Error("Access password is required.");
+    sessionStorage.setItem("mergemind_access_password", password);
+  }
+  return password;
+}
+
 function clearReview() {
   document.getElementById("filename").value = "example.py";
   document.getElementById("context").value = "";
@@ -351,11 +387,14 @@ async function runReview() {
   try {
     const response = await fetch("/api/review", {
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      headers:{"Content-Type":"application/json","X-MergeMind-Password":getAccessPassword()},
       body:JSON.stringify({diff,filename:currentFilename,context:document.getElementById("context").value})
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || "Review failed.");
+    if (!response.ok) {
+      if (response.status === 401) sessionStorage.removeItem("mergemind_access_password");
+      throw new Error(data.detail || "Review failed.");
+    }
 
     currentDocumentId = data.document_id;
     reviewCount++;
@@ -428,7 +467,7 @@ async function sendFeedback(finding, decision, explanation, acceptButton, reject
   try {
     const response = await fetch("/api/feedback", {
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      headers:{"Content-Type":"application/json","X-MergeMind-Password":getAccessPassword()},
       body:JSON.stringify({
         finding_title:finding.title || "Review finding",
         finding_problem:finding.problem || "Not provided",
@@ -440,7 +479,10 @@ async function sendFeedback(finding, decision, explanation, acceptButton, reject
       })
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || "Feedback failed.");
+    if (!response.ok) {
+      if (response.status === 401) sessionStorage.removeItem("mergemind_access_password");
+      throw new Error(data.detail || "Feedback failed.");
+    }
 
     feedbackCount++;
     updateStats();
