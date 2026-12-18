@@ -6,6 +6,16 @@ MergeMind is an adaptive AI code review agent that uses Groq for code analysis a
 
 It retrieves relevant historical decisions, reviews code changes, presents structured findings, and learns from developer feedback to inform future reviews.
 
+## Live Demo
+
+Try MergeMind directly in your browser:
+
+**Live Application:** https://mergemind-k8n2.onrender.com
+
+**GitHub Repository:** https://github.com/Sadhiya0201/MergeMind
+
+No local installation is required to explore the deployed demo.
+
 ## Features
 
 - Retrieves relevant team decisions before reviewing code.
@@ -20,14 +30,14 @@ It retrieves relevant historical decisions, reviews code changes, presents struc
 
 ## How It Works
 
-Developer submits a code diff
-â†’ Hindsight retrieves relevant team memories
-â†’ Groq analyses the code
-â†’ Evidence IDs are validated
-â†’ Review findings are displayed
-â†’ Developer accepts or rejects suggestions
-â†’ Feedback is retained in Hindsight
-â†’ Future reviews can use that experience.
+1. Developer submits a code diff.
+2. Hindsight retrieves relevant team memories.
+3. Groq analyses the code.
+4. Evidence IDs are validated.
+5. Review findings are displayed.
+6. Developer accepts or rejects suggestions.
+7. Feedback is retained in Hindsight.
+8. Future reviews can use that experience.
 
 ## Technology Stack
 
@@ -43,13 +53,13 @@ Developer submits a code diff
 
 ## Architecture
 
-- `backend/app/main.py` â€” FastAPI application, API endpoints, and web interface.
-- `backend/app/frontend.html` â€” Fluent Design-inspired frontend source.
-- `backend/app/review/review_engine.py` â€” AI code review engine.
-- `backend/app/review/feedback_engine.py` â€” Developer feedback processing.
-- `backend/app/memory/hindsight_store.py` â€” Hindsight memory integration.
-- `backend/tests/` â€” Automated tests.
-- `poc/` â€” Proof-of-concept memory demonstration.
+- `backend/app/main.py` — FastAPI application, API endpoints, and web interface.
+- `backend/app/frontend.html` — Fluent Design-inspired frontend source.
+- `backend/app/review/review_engine.py` — AI code review engine.
+- `backend/app/review/feedback_engine.py` — Developer feedback processing.
+- `backend/app/memory/hindsight_store.py` — Hindsight memory integration.
+- `backend/tests/` — Automated tests.
+- `poc/` — Proof-of-concept memory demonstration.
 
 ## Local Setup
 
@@ -124,6 +134,7 @@ Configure the following environment variables in the hosting provider:
 - `HINDSIGHT_API_KEY`
 - `HINDSIGHT_BASE_URL`
 - `HINDSIGHT_BANK_ID`
+
 Keep API credentials private. The demo is publicly accessible for hackathon evaluation.
 
 ## Testing
