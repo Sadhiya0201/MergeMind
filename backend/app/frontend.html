@@ -27,7 +27,6 @@ button:disabled{opacity:.55;cursor:wait}
 .nav-button{width:100%;border:0;background:transparent;color:#536276;text-align:left;padding:11px 12px;border-radius:7px;display:flex;align-items:center;gap:12px;font-size:13px;margin:2px 0}
 .nav-button:hover{background:#f4f7fa}
 .nav-button.active{background:var(--blue-soft);color:var(--blue);font-weight:600}
-.nav-icon{width:19px;text-align:center;font-size:16px}
 .sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding:17px 10px 0}
 .memory-status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
 .dot{width:8px;height:8px;background:#20a464;border-radius:50%}
@@ -92,15 +91,35 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
 .error{color:var(--red)}
 .footer{text-align:center;color:#8995a5;font-size:11px;padding:24px}
 .view{display:none}.view.active{display:block}
+.service-list{display:grid;gap:12px}
+.service-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--border)}
+.service-row:first-child{border-top:0}
+.service-name{font-size:13px;font-weight:650;margin-bottom:4px}
+.service-description{font-size:11px;color:var(--muted);line-height:1.5}
+.service-state{font-size:11px;font-weight:650;padding:6px 9px;border-radius:20px;background:#eef2f7;color:#566579;white-space:nowrap}
+.service-state.connected{background:#e8f5ed;color:#187344}
+.service-state.unavailable,.service-state.not_configured{background:#fff0ef;color:#b33236}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.focus-options{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:12px 0 20px}
+.check-option{display:flex;align-items:center;gap:9px;font-size:12px;color:#354357;font-weight:500;margin:0}
+.check-option input{width:auto;margin:0;accent-color:var(--blue)}
+.settings-field{margin:17px 0}
+.settings-field select{width:100%;border:1px solid #d6dee8;background:#fff;border-radius:6px;padding:11px 12px;color:var(--text);font-size:13px}
+.settings-field select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,105,170,.1)}
+.settings-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
+.settings-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:900px){.settings-grid{grid-template-columns:1fr}}
 @media(max-width:760px){
- .sidebar{width:65px;padding:17px 7px}
- .brand{padding:0 5px 25px}.brand-name,.brand-sub,.nav-label,.nav-text,.sidebar-bottom{display:none}
- .nav-button{justify-content:center;padding:12px 5px}
+ .sidebar{width:175px;padding:17px 8px}
+ .brand{padding:0 5px 25px}.brand-icon{width:34px;height:34px}.brand-name{font-size:16px}
+ .nav-label{padding-left:8px}.nav-button{padding:11px 8px;font-size:12px}
  .topbar{padding:0 16px}.content{padding:24px 15px}
  .stats{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}
  .field.full{grid-column:auto}.page-heading{align-items:flex-start;flex-direction:column}
  .search-row{flex-direction:column}
 }
+@media(max-width:430px){.sidebar{width:145px}.brand{gap:7px}.brand-sub{font-size:10px}.nav-button{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -111,14 +130,14 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
     <div><div class="brand-name">MergeMind</div><div class="brand-sub">Intelligent code review</div></div>
   </div>
   <div class="nav-label">WORKSPACE</div>
-  <button class="nav-button active" data-view="dashboard"><span class="nav-icon">*</span><span class="nav-text">Dashboard</span></button>
-  <button class="nav-button" data-view="review"><span class="nav-icon">R</span><span class="nav-text">Code review</span></button>
+  <button class="nav-button active" data-view="dashboard">Dashboard</button>
+  <button class="nav-button" data-view="review">Code review</button>
   <div class="nav-label">INTELLIGENCE</div>
-  <button class="nav-button" data-view="memory"><span class="nav-icon">@</span><span class="nav-text">Team memory</span></button>
-  <button class="nav-button" data-view="history"><span class="nav-icon">~</span><span class="nav-text">Review history</span></button>
+  <button class="nav-button" data-view="memory">Team memory</button>
+  <button class="nav-button" data-view="history">Review history</button>
   <div class="nav-label">PREFERENCES</div>
-  <button class="nav-button" data-view="settings"><span class="nav-icon">#</span><span class="nav-text">Settings</span></button>
-  <div class="sidebar-bottom"><div class="memory-status"><span class="dot"></span> Memory services configured</div></div>
+  <button class="nav-button" data-view="settings">Settings</button>
+  <div class="sidebar-bottom"><div class="memory-status">Team workspace</div></div>
 </aside>
 
 <div class="main">
@@ -195,9 +214,49 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
 </section>
 
 <section class="view" id="view-settings">
-  <div class="page-heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><div class="subtitle">Current application configuration.</div></div></div>
-  <div class="panel"><h2 class="panel-heading">AI review services</h2><p class="panel-description">Review generation: Groq API<br>Semantic team memory: Hindsight<br>Review history and feedback: PostgreSQL</p><span class="tag">Server-side environment configuration</span></div>
-  <div class="panel"><h2 class="panel-heading">Storage architecture</h2><p class="panel-description">PostgreSQL stores reviews, findings and developer feedback. Hindsight retains experiences for relevance-based retrieval during future code reviews.</p></div>
+  <div class="page-heading">
+    <div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><div class="subtitle">Check connected services and choose how MergeMind reviews code.</div></div>
+  </div>
+  <div class="panel">
+    <div class="page-heading" style="margin-bottom:12px">
+      <div><h2 class="panel-heading">Service status</h2><p class="panel-description" style="margin-bottom:0">Live checks from the MergeMind backend. Credentials remain on the server.</p></div>
+      <button class="secondary" id="refreshServicesButton" type="button" onclick="loadServiceStatus()">Refresh status</button>
+    </div>
+    <div class="service-list">
+      <div class="service-row"><div><div class="service-name">Groq API</div><div class="service-description" id="groqServiceMessage">Review generation service has not been checked yet.</div></div><span class="service-state" id="groqServiceState">Not checked</span></div>
+      <div class="service-row"><div><div class="service-name">Hindsight</div><div class="service-description" id="hindsightServiceMessage">Semantic team memory has not been checked yet.</div></div><span class="service-state" id="hindsightServiceState">Not checked</span></div>
+      <div class="service-row"><div><div class="service-name">PostgreSQL</div><div class="service-description" id="postgresqlServiceMessage">Review history database has not been checked yet.</div></div><span class="service-state" id="postgresqlServiceState">Not checked</span></div>
+    </div>
+    <div class="status" id="serviceCheckStatus" role="status"></div>
+  </div>
+  <div class="panel">
+    <h2 class="panel-heading">Review preferences</h2>
+    <p class="panel-description">These preferences are saved in this browser and sent with each new code review.</p>
+    <div class="field">
+      <label>Review focus</label>
+      <div class="focus-options">
+        <label class="check-option"><input type="checkbox" id="focusSecurity" value="security"> Security</label>
+        <label class="check-option"><input type="checkbox" id="focusBugs" value="bugs"> Bugs and correctness</label>
+        <label class="check-option"><input type="checkbox" id="focusPerformance" value="performance"> Performance</label>
+        <label class="check-option"><input type="checkbox" id="focusReliability" value="reliability"> Reliability</label>
+        <label class="check-option"><input type="checkbox" id="focusMaintainability" value="maintainability"> Maintainability</label>
+      </div>
+    </div>
+    <div class="settings-grid">
+      <div class="settings-field"><label for="minimumSeverity">Minimum finding severity</label><select id="minimumSeverity"><option value="info">Info and above</option><option value="low">Low and above</option><option value="medium">Medium and above</option><option value="high">High and above</option><option value="critical">Critical only</option></select></div>
+      <div class="settings-field"><label for="detailLevel">Review detail</label><select id="detailLevel"><option value="concise">Concise</option><option value="balanced">Balanced</option><option value="detailed">Detailed</option></select></div>
+    </div>
+    <div class="settings-actions">
+      <button class="primary" type="button" onclick="savePreferences()">Save preferences</button>
+      <button class="secondary" type="button" onclick="resetPreferences()">Restore defaults</button>
+      <span class="status" id="preferencesStatus" role="status"></span>
+    </div>
+    <p class="settings-note">Preferences are stored in this browser's local storage. They are not shared between browsers or devices. API keys and service credentials are never displayed here.</p>
+  </div>
+  <div class="panel">
+    <h2 class="panel-heading">Where your data is stored</h2>
+    <p class="panel-description">PostgreSQL stores reviews, findings and developer feedback. Hindsight retains experiences for relevance-based retrieval during future code reviews. If Hindsight synchronization fails after feedback is saved, the PostgreSQL feedback record remains available.</p>
+  </div>
 </section>
 </div>
 <footer class="footer">MergeMind · AI code review powered by Groq and Hindsight</footer>
@@ -227,6 +286,7 @@ function showView(name) {
 
   if (name === "dashboard") loadStats();
   if (name === "history") loadHistory(true);
+  if (name === "settings") { loadPreferences(); loadServiceStatus(); }
   if (name === "memory" && !document.getElementById("memoryResults").childElementCount) {
     document.getElementById("memoryStatus").textContent = "Enter a question above to search retained team memories.";
   }
@@ -252,6 +312,113 @@ function formatDate(value) {
   if (!value) return "Date unavailable";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+}
+
+const PREFERENCES_STORAGE_KEY = "mergemind.reviewPreferences.v1";
+const DEFAULT_REVIEW_PREFERENCES = {
+  focus:["security","bugs","performance","reliability","maintainability"],
+  minimum_severity:"info",
+  detail_level:"balanced"
+};
+const FOCUS_CONTROLS = {
+  security:"focusSecurity",
+  bugs:"focusBugs",
+  performance:"focusPerformance",
+  reliability:"focusReliability",
+  maintainability:"focusMaintainability"
+};
+
+function getReviewPreferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREFERENCES_STORAGE_KEY) || "null");
+    if (!saved || typeof saved !== "object") return {...DEFAULT_REVIEW_PREFERENCES};
+    const allowedFocus = Object.keys(FOCUS_CONTROLS);
+    const focus = Array.isArray(saved.focus) ? saved.focus.filter(item => allowedFocus.includes(item)) : [];
+    const allowedSeverity = ["critical","high","medium","low","info"];
+    const allowedDetail = ["concise","balanced","detailed"];
+    return {
+      focus:focus.length ? focus : [...DEFAULT_REVIEW_PREFERENCES.focus],
+      minimum_severity:allowedSeverity.includes(saved.minimum_severity) ? saved.minimum_severity : "info",
+      detail_level:allowedDetail.includes(saved.detail_level) ? saved.detail_level : "balanced"
+    };
+  } catch {
+    return {...DEFAULT_REVIEW_PREFERENCES};
+  }
+}
+
+function loadPreferences() {
+  const preferences = getReviewPreferences();
+  Object.entries(FOCUS_CONTROLS).forEach(([value,id]) => {
+    const control = document.getElementById(id);
+    if (control) control.checked = preferences.focus.includes(value);
+  });
+  document.getElementById("minimumSeverity").value = preferences.minimum_severity;
+  document.getElementById("detailLevel").value = preferences.detail_level;
+}
+
+function savePreferences() {
+  const focus = Object.entries(FOCUS_CONTROLS)
+    .filter(([value,id]) => document.getElementById(id).checked)
+    .map(([value]) => value);
+  const status = document.getElementById("preferencesStatus");
+  if (!focus.length) {
+    status.textContent = "Select at least one review focus area.";
+    status.className = "status error";
+    return;
+  }
+  const preferences = {
+    focus,
+    minimum_severity:document.getElementById("minimumSeverity").value,
+    detail_level:document.getElementById("detailLevel").value
+  };
+  try {
+    localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(preferences));
+    status.className = "status";
+    status.textContent = "Preferences saved in this browser. They will be used for your next code review.";
+  } catch {
+    status.className = "status error";
+    status.textContent = "Could not save preferences in this browser. Check browser storage settings.";
+  }
+}
+
+function resetPreferences() {
+  try { localStorage.removeItem(PREFERENCES_STORAGE_KEY); } catch {}
+  loadPreferences();
+  const status = document.getElementById("preferencesStatus");
+  status.className = "status";
+  status.textContent = "Default preferences restored. Select Save preferences to keep them in this browser.";
+}
+
+function updateServiceRow(serviceName, service) {
+  const state = document.getElementById(serviceName + "ServiceState");
+  const message = document.getElementById(serviceName + "ServiceMessage");
+  const value = service && service.status ? service.status : "unavailable";
+  state.textContent = value === "connected" ? "Connected" :
+    value === "not_configured" ? "Not configured" : "Unavailable";
+  state.className = "service-state " + value;
+  message.textContent = service && service.message ? service.message : "No status information was returned.";
+}
+
+async function loadServiceStatus() {
+  const button = document.getElementById("refreshServicesButton");
+  const status = document.getElementById("serviceCheckStatus");
+  button.disabled = true;
+  status.textContent = "Checking Groq, Hindsight and PostgreSQL...";
+  try {
+    const data = await apiRequest("/api/health/services");
+    const services = data.services || {};
+    updateServiceRow("groq", services.groq);
+    updateServiceRow("hindsight", services.hindsight);
+    updateServiceRow("postgresql", services.postgresql);
+    status.textContent = "Last checked: " + formatDate(data.checked_at);
+  } catch (error) {
+    ["groq","hindsight","postgresql"].forEach(name => updateServiceRow(name, {
+      status:"unavailable", message:"The backend did not return a service status. " + error.message
+    }));
+    status.textContent = "Service status check failed: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function loadStats() {
@@ -301,7 +468,8 @@ async function runReview() {
       body:JSON.stringify({
         diff,
         filename:currentFilename,
-        context:document.getElementById("context").value
+        context:document.getElementById("context").value,
+        preferences:getReviewPreferences()
       })
     });
 
@@ -544,6 +712,7 @@ document.getElementById("memoryQuery").addEventListener("keydown", event => {
   if (event.key === "Enter") searchMemory();
 });
 
+loadPreferences();
 loadStats();
 </script>
 </body>

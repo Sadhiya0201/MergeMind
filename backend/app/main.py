@@ -1,11 +1,14 @@
-
 import logging
+import os
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse
+from groq import Groq
 from pydantic import BaseModel, Field
 
 from backend.app.database import (
@@ -21,22 +24,38 @@ from backend.app.review.feedback_engine import MergeMindFeedback
 from backend.app.memory.hindsight_store import HindsightMemory
 
 
+load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("mergemind")
 
 app = FastAPI(
     title="MergeMind",
     description="AI code review with persistent team memory",
-    version="1.1.0",
+    version="1.2.0",
 )
 
 FRONTEND_FILE = Path(__file__).resolve().parent / "frontend.html"
+
+
+class ReviewPreferences(BaseModel):
+    focus: list[
+        Literal["security", "bugs", "performance", "reliability", "maintainability"]
+    ] = Field(
+        default_factory=lambda: [
+            "security", "bugs", "performance", "reliability", "maintainability"
+        ],
+        min_length=1,
+        max_length=5,
+    )
+    minimum_severity: Literal["critical", "high", "medium", "low", "info"] = "info"
+    detail_level: Literal["concise", "balanced", "detailed"] = "balanced"
 
 
 class ReviewRequest(BaseModel):
     diff: str = Field(min_length=1, max_length=20000)
     filename: str = Field(default="unknown", max_length=255)
     context: str = Field(default="", max_length=2000)
+    preferences: ReviewPreferences = Field(default_factory=ReviewPreferences)
 
 
 class FeedbackRequest(BaseModel):
@@ -81,6 +100,70 @@ def database_health():
         ) from error
 
 
+def check_groq_service() -> dict:
+    """Check Groq API access without generating or billing for a completion."""
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        return {"status": "not_configured", "message": "GROQ_API_KEY is not configured on the server."}
+
+    client = None
+    try:
+        client = Groq(api_key=api_key, timeout=12.0, max_retries=0)
+        client.models.list()
+        return {"status": "connected", "message": "Groq API responded successfully."}
+    except Exception:
+        logger.exception("Groq service health check failed")
+        return {"status": "unavailable", "message": "Groq API could not be reached or rejected the configured credentials."}
+    finally:
+        if client is not None:
+            try:
+                client.close()
+            except Exception:
+                logger.exception("Could not close Groq health-check client")
+
+
+def check_hindsight_service() -> dict:
+    """Check Hindsight by initializing the configured bank and performing recall."""
+    if not os.getenv("HINDSIGHT_BASE_URL") or not os.getenv("HINDSIGHT_API_KEY"):
+        return {"status": "not_configured", "message": "Hindsight credentials are not configured on the server."}
+
+    memory = None
+    try:
+        memory = HindsightMemory()
+        memory.initialize()
+        memory.recall("MergeMind service connectivity check", max_tokens=32)
+        return {"status": "connected", "message": "Hindsight memory bank responded successfully."}
+    except Exception:
+        logger.exception("Hindsight service health check failed")
+        return {"status": "unavailable", "message": "Hindsight could not be reached or the configured memory bank is unavailable."}
+    finally:
+        if memory is not None:
+            try:
+                memory.close()
+            except Exception:
+                logger.exception("Could not close Hindsight health-check client")
+
+
+@app.get("/api/health/services")
+def services_health():
+    """Return live status checks without exposing server-side credentials."""
+    try:
+        get_stats()
+        postgres = {"status": "connected", "message": "PostgreSQL responded successfully."}
+    except Exception:
+        logger.exception("PostgreSQL service health check failed")
+        postgres = {"status": "unavailable", "message": "PostgreSQL could not be reached."}
+
+    return {
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "services": {
+            "groq": check_groq_service(),
+            "hindsight": check_hindsight_service(),
+            "postgresql": postgres,
+        },
+    }
+
+
 @app.post("/api/review")
 def review_code(request: ReviewRequest):
     engine = None
@@ -92,6 +175,7 @@ def review_code(request: ReviewRequest):
             diff=request.diff,
             filename=request.filename,
             context=request.context,
+            preferences=request.preferences.model_dump(),
         )
 
         summary = result.get("summary", "Review completed.")
@@ -113,6 +197,7 @@ def review_code(request: ReviewRequest):
             "summary": summary,
             "findings": findings,
             "saved": True,
+            "preferences_applied": request.preferences.model_dump(),
         }
 
     except ValueError as error:
