@@ -7,9 +7,8 @@ class MergeMindFeedback:
 
     VALID_DECISIONS = {"accepted", "rejected"}
 
-    def __init__(self):
-        self.memory = HindsightMemory()
-        self.memory.initialize()
+    def __init__(self, bank_id: str):
+        self.memory = HindsightMemory(bank_id=bank_id)
 
     def record_feedback(
         self,

@@ -1,13 +1,14 @@
 
 import os
 from contextlib import contextmanager
-from typing import Any
+from typing import Any, Mapping
 from uuid import UUID
 
 import psycopg
 from dotenv import load_dotenv
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+from backend.app.tenant_db import WorkspaceContext, tenant_connection
 
 
 load_dotenv()
@@ -80,7 +81,58 @@ def initialize_database() -> None:
         """)
 
 
+def claim_initial_platform_owner(claims: Mapping[str, Any]) -> bool:
+    """Attempt the one-time Legacy workspace owner assignment."""
+    with tenant_connection(claims) as connection:
+        row = connection.execute("""
+            SELECT mergemind_private.claim_initial_platform_owner()
+                AS claimed
+        """).fetchone()
+
+        return bool(row["claimed"])
+
+
+def list_workspaces(claims: Mapping[str, Any]) -> list[dict]:
+    """List workspaces belonging to the authenticated user."""
+    user_id = UUID(str(claims["sub"]))
+
+    with tenant_connection(claims) as connection:
+        rows = connection.execute(
+            """
+            SELECT
+                w.id,
+                w.name,
+                w.is_legacy,
+                w.created_at,
+                wm.role
+            FROM public.workspace_members AS wm
+            JOIN public.workspaces AS w
+                ON w.id = wm.workspace_id
+            WHERE wm.user_id = %s
+            ORDER BY w.is_legacy DESC, w.created_at ASC
+            """,
+            (user_id,),
+        ).fetchall()
+
+        return [serialize_row(row) for row in rows]
+
+
+def create_workspace(claims: Mapping[str, Any], name: str) -> str:
+    """Create a workspace and make the authenticated user its owner."""
+    with tenant_connection(claims) as connection:
+        row = connection.execute(
+            """
+            SELECT mergemind_private.create_workspace(%s)
+                AS workspace_id
+            """,
+            (name,),
+        ).fetchone()
+
+        return str(row["workspace_id"])
+
+
 def save_review(
+    workspace: WorkspaceContext,
     document_id: str,
     filename: str,
     context: str,
@@ -88,24 +140,29 @@ def save_review(
     summary: str,
     findings: list[dict[str, Any]],
 ) -> None:
-    """Save a completed code review."""
+    """Save a completed code review in the verified workspace."""
     review_uuid = UUID(document_id)
 
-    with get_connection() as connection:
+    with tenant_connection(
+        workspace.claims,
+        workspace.workspace_id,
+    ) as connection:
         connection.execute(
             """
-            INSERT INTO review_sessions (
+            INSERT INTO public.review_sessions (
                 document_id,
+                workspace_id,
                 filename,
                 review_context,
                 code_diff,
                 summary,
                 findings
             )
-            VALUES (%s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 review_uuid,
+                workspace.workspace_id,
                 filename,
                 context,
                 diff,
@@ -115,7 +172,9 @@ def save_review(
         )
 
 
+
 def save_feedback(
+    workspace: WorkspaceContext,
     document_id: str,
     filename: str,
     finding_title: str,
@@ -124,13 +183,17 @@ def save_feedback(
     decision: str,
     explanation: str,
 ) -> int:
-    """Save developer feedback and return its database ID."""
+    """Save feedback only for a review in the verified workspace."""
     review_uuid = UUID(document_id)
 
-    with get_connection() as connection:
+    with tenant_connection(
+        workspace.claims,
+        workspace.workspace_id,
+    ) as connection:
         row = connection.execute(
             """
-            INSERT INTO review_feedback (
+            INSERT INTO public.review_feedback (
+                workspace_id,
                 document_id,
                 filename,
                 finding_title,
@@ -139,28 +202,58 @@ def save_feedback(
                 decision,
                 explanation
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            SELECT
+                r.workspace_id,
+                r.document_id,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s
+            FROM public.review_sessions AS r
+            WHERE r.document_id = %s
+              AND r.workspace_id = %s
             RETURNING id
             """,
             (
-                review_uuid,
                 filename,
                 finding_title,
                 finding_problem,
                 recommendation,
                 decision,
                 explanation,
+                review_uuid,
+                workspace.workspace_id,
             ),
         ).fetchone()
+
+        if row is None:
+            raise LookupError(
+                "Review was not found in the active workspace."
+            )
 
         return row["id"]
 
 
-def get_reviews(limit: int = 20, offset: int = 0) -> dict:
-    """Return reviews in reverse chronological order."""
-    with get_connection() as connection:
+
+def get_reviews(
+    workspace: WorkspaceContext,
+    limit: int = 20,
+    offset: int = 0,
+) -> dict:
+    """Return reviews from the active workspace only."""
+    with tenant_connection(
+        workspace.claims,
+        workspace.workspace_id,
+    ) as connection:
         total = connection.execute(
-            "SELECT COUNT(*) AS total FROM review_sessions"
+            """
+            SELECT COUNT(*) AS total
+            FROM public.review_sessions
+            WHERE workspace_id = %s
+            """,
+            (workspace.workspace_id,),
         ).fetchone()["total"]
 
         rows = connection.execute(
@@ -174,14 +267,16 @@ def get_reviews(limit: int = 20, offset: int = 0) -> dict:
                 r.created_at,
                 (
                     SELECT COUNT(*)
-                    FROM review_feedback f
+                    FROM public.review_feedback AS f
                     WHERE f.document_id = r.document_id
+                      AND f.workspace_id = r.workspace_id
                 ) AS feedback_count
-            FROM review_sessions r
+            FROM public.review_sessions AS r
+            WHERE r.workspace_id = %s
             ORDER BY r.created_at DESC
             LIMIT %s OFFSET %s
             """,
-            (limit, offset),
+            (workspace.workspace_id, limit, offset),
         ).fetchall()
 
         return {
@@ -192,18 +287,26 @@ def get_reviews(limit: int = 20, offset: int = 0) -> dict:
         }
 
 
-def get_review(document_id: str) -> dict | None:
-    """Return one review, including its original diff and feedback."""
+
+def get_review(
+    workspace: WorkspaceContext,
+    document_id: str,
+) -> dict | None:
+    """Return a review and its feedback from the active workspace."""
     review_uuid = UUID(document_id)
 
-    with get_connection() as connection:
+    with tenant_connection(
+        workspace.claims,
+        workspace.workspace_id,
+    ) as connection:
         review = connection.execute(
             """
             SELECT *
-            FROM review_sessions
+            FROM public.review_sessions
             WHERE document_id = %s
+              AND workspace_id = %s
             """,
-            (review_uuid,),
+            (review_uuid, workspace.workspace_id),
         ).fetchone()
 
         if review is None:
@@ -219,21 +322,28 @@ def get_review(document_id: str) -> dict | None:
                 decision,
                 explanation,
                 created_at
-            FROM review_feedback
+            FROM public.review_feedback
             WHERE document_id = %s
+              AND workspace_id = %s
             ORDER BY created_at ASC
             """,
-            (review_uuid,),
+            (review_uuid, workspace.workspace_id),
         ).fetchall()
 
         result = serialize_row(review)
-        result["feedback"] = [serialize_row(row) for row in feedback]
+        result["feedback"] = [
+            serialize_row(row) for row in feedback
+        ]
         return result
 
 
-def get_stats() -> dict:
-    """Return persistent dashboard totals."""
-    with get_connection() as connection:
+
+def get_stats(workspace: WorkspaceContext) -> dict:
+    """Return dashboard totals for the active workspace only."""
+    with tenant_connection(
+        workspace.claims,
+        workspace.workspace_id,
+    ) as connection:
         row = connection.execute(
             """
             SELECT
@@ -241,12 +351,19 @@ def get_stats() -> dict:
                 COALESCE(
                     SUM(jsonb_array_length(findings)), 0
                 ) AS finding_count
-            FROM review_sessions
-            """
+            FROM public.review_sessions
+            WHERE workspace_id = %s
+            """,
+            (workspace.workspace_id,),
         ).fetchone()
 
         feedback_count = connection.execute(
-            "SELECT COUNT(*) AS total FROM review_feedback"
+            """
+            SELECT COUNT(*) AS total
+            FROM public.review_feedback
+            WHERE workspace_id = %s
+            """,
+            (workspace.workspace_id,),
         ).fetchone()["total"]
 
         return {
@@ -254,6 +371,7 @@ def get_stats() -> dict:
             "finding_count": row["finding_count"],
             "feedback_count": feedback_count,
         }
+
 
 
 def serialize_row(row: dict) -> dict:
