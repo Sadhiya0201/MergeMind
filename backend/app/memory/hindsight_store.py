@@ -1,6 +1,7 @@
-
 import os
+import re
 from typing import Any
+from uuid import UUID
 
 from dotenv import load_dotenv
 from hindsight_client import Hindsight
@@ -9,10 +10,41 @@ from hindsight_client import Hindsight
 load_dotenv()
 
 
-class HindsightMemory:
-    """Manages MergeMind's persistent team code-review memory."""
+LEGACY_BANK_ID = "mergemind-team"
 
-    def __init__(self):
+WORKSPACE_MEMORY_MISSION = (
+    "Remember this workspace's historical code review decisions, "
+    "accepted suggestions, rejected suggestions, coding conventions, "
+    "and the reasons behind them. Distinguish confirmed preferences "
+    "from isolated decisions and preserve decision context."
+)
+
+
+def bank_id_for_workspace(
+    workspace_id: UUID | str,
+    *,
+    is_legacy: bool = False,
+) -> str:
+    """Return the server-controlled Hindsight bank ID for a workspace."""
+
+    if is_legacy:
+        bank_id = os.getenv("HINDSIGHT_BANK_ID", LEGACY_BANK_ID).strip()
+        if not bank_id:
+            raise ValueError("The Legacy Hindsight bank ID is empty.")
+        return bank_id
+
+    try:
+        normalized_id = UUID(str(workspace_id))
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise ValueError("A valid workspace UUID is required.") from exc
+
+    return f"mergemind-ws-{normalized_id.hex}"
+
+
+class HindsightMemory:
+    """Provides memory operations for one explicitly selected workspace."""
+
+    def __init__(self, bank_id: str):
         base_url = os.getenv("HINDSIGHT_BASE_URL")
         api_key = os.getenv("HINDSIGHT_API_KEY")
 
@@ -22,10 +54,13 @@ class HindsightMemory:
                 "must be configured in .env"
             )
 
-        self.bank_id = os.getenv(
-            "HINDSIGHT_BANK_ID",
-            "mergemind-team"
-        )
+        if (
+            not isinstance(bank_id, str)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", bank_id)
+        ):
+            raise ValueError("A valid, explicit Hindsight bank ID is required.")
+
+        self.bank_id = bank_id
 
         self.client = Hindsight(
             base_url=base_url,
@@ -34,18 +69,17 @@ class HindsightMemory:
         )
 
     def initialize(self) -> Any:
-        """Create the team's memory bank."""
+        """Verify an existing bank without creating or modifying it."""
+
+        return self.client.get_bank_config(self.bank_id)
+
+    def provision(self) -> Any:
+        """Explicitly create the bank for a newly created workspace."""
 
         return self.client.create_bank(
             bank_id=self.bank_id,
-            name="MergeMind Team Memory",
-            mission=(
-                "Remember a software team's historical code review "
-                "decisions, accepted suggestions, rejected suggestions, "
-                "coding conventions, and the reasons behind them. "
-                "Distinguish confirmed team preferences from isolated "
-                "decisions and preserve the context of each decision."
-            ),
+            name="MergeMind Workspace Memory",
+            mission=WORKSPACE_MEMORY_MISSION,
         )
 
     def remember(
@@ -55,7 +89,7 @@ class HindsightMemory:
         context: str,
         tags: list[str] | None = None,
     ) -> Any:
-        """Store a code-review experience in Hindsight."""
+        """Store a code-review experience in this workspace's bank."""
 
         return self.client.retain(
             bank_id=self.bank_id,
@@ -70,7 +104,7 @@ class HindsightMemory:
         query: str,
         max_tokens: int = 2048,
     ) -> Any:
-        """Retrieve relevant historical team decisions."""
+        """Retrieve historical decisions from this workspace's bank."""
 
         return self.client.recall(
             bank_id=self.bank_id,
@@ -84,7 +118,7 @@ class HindsightMemory:
         query: str,
         budget: str = "low",
     ) -> str:
-        """Generate a summary of the team's learned conventions."""
+        """Summarize conventions learned within this workspace."""
 
         result = self.client.reflect(
             bank_id=self.bank_id,

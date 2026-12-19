@@ -27,15 +27,14 @@ class MergeMindReviewEngine:
         "detail_level": "balanced",
     }
 
-    def __init__(self):
+    def __init__(self, bank_id: str):
         api_key = os.getenv("GROQ_API_KEY")
 
         if not api_key:
             raise ValueError("GROQ_API_KEY is missing from .env")
 
         self.llm = Groq(api_key=api_key)
-        self.memory = HindsightMemory()
-        self.memory.initialize()
+        self.memory = HindsightMemory(bank_id=bank_id)
 
         self.model = "openai/gpt-oss-120b"
 

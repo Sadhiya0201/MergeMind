@@ -6,3 +6,28 @@ node_modules/
 # Local development files
 MergeMind/
 .pytest_cache/
+# Local backups and temporary files
+*.bak
+*.backup
+*.public-demo-backup
+*.dump
+*.log
+*.pre-*.py
+*_accidental-test-content.py
+
+# Local backup and export folders
+backup-before-settings-*/
+_settings_upgrade/
+
+# Local ZIP exports and one-time helper files
+MergeMind_Settings_Upgrade.zip
+mergemind-source.zip
+mergemind_account_experience_patch.py
+backend_diff.txt
+readme_diff.txt
+
+# Accidental test artifact
+*.accidental-test-content.py
+
+# SQL migration snapshots (keep only the active migration)
+backend/migrations/*.pre-*.sql

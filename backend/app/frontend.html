@@ -34,6 +34,31 @@ button:disabled{opacity:.55;cursor:wait}
 .topbar{height:65px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 34px}
 .breadcrumb{font-size:13px;color:var(--muted)}
 .avatar{width:34px;height:34px;background:#e5eff9;color:var(--blue);border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+
+.topbar{gap:14px;flex-wrap:wrap}
+.topbar-start{display:flex;align-items:center;gap:12px;min-width:0}
+.app-back-button{width:34px;height:34px;border:1px solid var(--border);
+  background:#fff;color:var(--text);border-radius:7px;font-size:20px;
+  display:grid;place-items:center;flex-shrink:0}
+.app-back-button:hover:not(:disabled){background:var(--blue-soft);color:var(--blue)}
+.app-back-button:disabled{opacity:.35;cursor:not-allowed}
+.profile-area{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
+.profile-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0}
+.profile-meta strong{font-size:12px;max-width:190px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.profile-meta small{font-size:10px;color:var(--muted);max-width:190px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-profile-panel{margin-bottom:20px}
+.mm-profile-panel-heading{font-size:15px;font-weight:650;margin-bottom:17px}
+.mm-profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.mm-profile-item{min-width:0}
+.mm-profile-item span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.mm-profile-item strong{display:block;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .mm-profile-grid{grid-template-columns:1fr 1fr}
+  .profile-meta strong,.profile-meta small{max-width:115px}
+}
+
 .content{max-width:1160px;margin:0 auto;padding:35px 34px 60px}
 .page-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:26px}
 .eyebrow{font-size:11px;color:var(--blue);font-weight:700;letter-spacing:1px;text-transform:uppercase}
@@ -120,7 +145,66 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
 }
 @media(max-width:430px){.sidebar{width:145px}.brand{gap:7px}.brand-sub{font-size:10px}.nav-button{font-size:11px}}
 
+
+/* Microsoft Learn-style account menu and account pages */
+.profile-area{position:relative;display:flex;align-items:center}
+.profile-trigger{display:flex;align-items:center;gap:10px;border:1px solid transparent;
+  border-radius:8px;background:transparent;padding:5px 8px;color:var(--text);cursor:pointer}
+.profile-trigger:hover,.profile-trigger[aria-expanded="true"]{background:#f4f7fa;border-color:var(--border)}
+.profile-trigger .profile-meta{display:block;text-align:left;min-width:0}
+.profile-trigger .profile-meta strong{display:block;font-size:13px;max-width:170px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-trigger .avatar{flex-shrink:0}
+.profile-chevron{font-size:12px;color:var(--muted);margin-left:1px}
+.profile-dropdown{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:10000;
+  width:255px;background:#fff;border:1px solid var(--border);border-radius:10px;
+  box-shadow:0 12px 34px rgba(20,35,55,.16);padding:8px}
+.profile-dropdown.open{display:block}
+.profile-dropdown-head{padding:12px 11px 13px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.profile-dropdown-head strong{display:block;font-size:13px;color:var(--text);overflow-wrap:anywhere}
+.profile-dropdown-head span{display:block;font-size:11px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.profile-menu-item{width:100%;display:flex;align-items:center;gap:11px;padding:10px 11px;
+  border:0;border-radius:7px;background:#fff;color:#344256;text-align:left;font-size:13px;cursor:pointer}
+.profile-menu-item:hover{background:#f3f6fa}
+.profile-menu-item svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.profile-menu-divider{height:1px;background:var(--border);margin:6px 2px}
+.profile-menu-item.signout{color:#b33236}
+.account-page-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.account-field{margin-bottom:15px;min-width:0}
+.account-field label{display:block;font-size:12px;font-weight:600;margin-bottom:7px;color:#354357}
+.account-field input,.account-field select{width:100%;border:1px solid #d6dee8;background:#fff;
+  border-radius:6px;padding:11px 12px;color:var(--text);font-size:13px}
+.account-field input:disabled,.account-field select:disabled{background:#f6f8fa;color:#566579}
+.account-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.account-actions[hidden]{display:none}
+.account-status{font-size:12px;line-height:1.55;white-space:pre-wrap;margin-top:10px}
+.account-status.error{color:var(--red)}
+.account-status.success{color:var(--green)}
+.account-password-wrap{position:relative}
+.account-password-wrap input{padding-right:47px}
+.account-password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:34px;height:34px;border:0;background:transparent;color:#68778a;cursor:pointer;
+  display:grid;place-items:center;border-radius:5px}
+.account-password-toggle:hover{background:#edf3f9;color:var(--blue)}
+.account-password-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}
+.analytics-card{background:#fff;border:1px solid var(--border);border-radius:9px;padding:20px;box-shadow:var(--shadow)}
+.analytics-card .stat-value{font-size:27px}
+.analytics-activity-row{display:flex;justify-content:space-between;gap:16px;padding:13px 0;
+  border-top:1px solid var(--border);font-size:12px}
+.analytics-activity-row:first-child{border-top:0}
+.analytics-activity-row strong{font-size:12px;overflow-wrap:anywhere}
+.analytics-activity-row span{font-size:11px;color:var(--muted);text-align:right;flex-shrink:0}
+@media(max-width:760px){
+  .account-page-grid{grid-template-columns:1fr}
+  .analytics-grid{grid-template-columns:1fr}
+  .profile-trigger .profile-meta strong{max-width:105px}
+}
+
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 <div class="app">
@@ -142,8 +226,45 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
 
 <div class="main">
 <header class="topbar">
-  <div class="breadcrumb">MergeMind <span style="color:#b0bac7"> / </span> <span id="breadcrumb">Dashboard</span></div>
-  <div class="avatar">MM</div>
+  <div class="topbar-start">
+    <button class="app-back-button" id="appBackButton"
+      type="button" aria-label="Go back" title="Go back">?</button>
+    <div class="breadcrumb">MergeMind
+      <span style="color:#b0bac7"> / </span>
+      <span id="breadcrumb">Dashboard</span>
+    </div>
+  </div>
+  <div class="profile-area" id="profileArea">
+    <button class="profile-trigger" id="profileMenuButton" type="button"
+      aria-haspopup="menu" aria-expanded="false" aria-label="Open account menu">
+      <span class="profile-meta"><strong id="profileName">Account</strong></span>
+      <span class="avatar" id="profileAvatar" aria-hidden="true">U</span>
+      <span class="profile-chevron" aria-hidden="true">▾</span>
+    </button>
+    <div class="profile-dropdown" id="profileDropdown" role="menu" aria-label="Account menu">
+      <div class="profile-dropdown-head">
+        <strong id="profileMenuName">Your account</strong>
+        <span id="profileEmail">Sign in to view your profile</span>
+      </div>
+      <button class="profile-menu-item" type="button" role="menuitem" data-account-action="profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span>Profile</span>
+      </button>
+      <button class="profile-menu-item" type="button" role="menuitem" data-account-action="analytics">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="M8 16v-5m4 5V7m4 9v-8m4 8v-4"/></svg>
+        <span>Analytics</span>
+      </button>
+      <button class="profile-menu-item" type="button" role="menuitem" data-account-action="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-1.7 2.9-2.2-.4-.2.1-1.2 1.3h-3.4l-1.2-1.3-.2-.1-2.2.4-1.7-2.9 1.1-1.9.1-.2-.1-.2-1.1-1.9 1.7-2.9 2.2.4.2-.1 1.2-1.3h3.4l1.2 1.3.2.1 2.2-.4 1.7 2.9-1.1 1.9-.1.2z" transform="translate(0 -2) scale(1 .95)"/></svg>
+        <span>Settings</span>
+      </button>
+      <div class="profile-menu-divider"></div>
+      <button class="profile-menu-item signout" type="button" role="menuitem" data-account-action="signout">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+        <span>Sign out</span>
+      </button>
+    </div>
+  </div>
 </header>
 
 <div class="content">
@@ -258,12 +379,945 @@ textarea{min-height:220px;resize:vertical;font-family:Consolas,monospace;line-he
     <p class="panel-description">PostgreSQL stores reviews, findings and developer feedback. Hindsight retains experiences for relevance-based retrieval during future code reviews. If Hindsight synchronization fails after feedback is saved, the PostgreSQL feedback record remains available.</p>
   </div>
 </section>
+
+<section class="view" id="view-profile">
+  <div class="page-heading">
+    <div><div class="eyebrow">ACCOUNT</div><h1>Profile</h1>
+      <div class="subtitle">Manage your personal information and account security.</div></div>
+    <button class="primary" id="profileEditButton" type="button">Edit profile</button>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-heading">Personal information</h2>
+    <p class="panel-description">These details are associated with your MergeMind account.</p>
+    <form id="profileDetailsForm" novalidate>
+      <div class="account-page-grid">
+        <div class="account-field"><label for="profileFullNameInput">Full name</label>
+          <input id="profileFullNameInput" type="text" maxlength="100" autocomplete="name" disabled required></div>
+        <div class="account-field"><label for="profileAccountTypeInput">Account type</label>
+          <select id="profileAccountTypeInput" disabled required>
+            <option value="student">Student</option><option value="employed">Employed / Working professional</option><option value="other">Other</option>
+          </select></div>
+        <div class="account-field"><label id="profileOrganizationFieldLabel" for="profileOrganizationInput">College / company</label>
+          <input id="profileOrganizationInput" type="text" maxlength="150" disabled></div>
+        <div class="account-field"><label id="profileRoleFieldLabel" for="profileRoleInput">Course / designation</label>
+          <input id="profileRoleInput" type="text" maxlength="150" disabled></div>
+      </div>
+      <div class="account-actions" id="profileEditActions" hidden>
+        <button class="primary" id="profileSaveButton" type="submit">Save changes</button>
+        <button class="secondary" id="profileCancelButton" type="button">Cancel</button>
+      </div>
+      <div class="account-status" id="profileStatus" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-heading">Email address</h2>
+    <p class="panel-description">Your current sign-in email. Changing it requires email confirmation.</p>
+    <div class="account-field"><label for="profileCurrentEmail">Current email</label>
+      <input id="profileCurrentEmail" type="email" disabled></div>
+    <form id="profileEmailForm" novalidate>
+      <div class="account-field"><label for="profileNewEmail">New email address</label>
+        <input id="profileNewEmail" type="email" autocomplete="email" placeholder="name@example.com" required></div>
+      <div class="account-actions"><button class="secondary" id="profileChangeEmailButton" type="submit">Change email</button></div>
+      <div class="account-status" id="emailChangeStatus" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-heading">Password and security</h2>
+    <p class="panel-description">Confirm your current password before setting a new one.</p>
+    <form id="profilePasswordForm" novalidate>
+      <div class="account-page-grid">
+        <div class="account-field"><label for="profileCurrentPassword">Current password</label>
+          <div class="account-password-wrap"><input id="profileCurrentPassword" type="password" autocomplete="current-password" required>
+            <button class="account-password-toggle" type="button" data-password-target="profileCurrentPassword" aria-label="Show password"></button></div></div>
+        <div class="account-field"><label for="profileNewPassword">New password</label>
+          <div class="account-password-wrap"><input id="profileNewPassword" type="password" minlength="8" autocomplete="new-password" required>
+            <button class="account-password-toggle" type="button" data-password-target="profileNewPassword" aria-label="Show password"></button></div></div>
+        <div class="account-field"><label for="profileConfirmPassword">Confirm new password</label>
+          <div class="account-password-wrap"><input id="profileConfirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+            <button class="account-password-toggle" type="button" data-password-target="profileConfirmPassword" aria-label="Show password"></button></div></div>
+      </div>
+      <div class="account-actions"><button class="secondary" id="profileChangePasswordButton" type="submit">Update password</button></div>
+      <div class="account-status" id="passwordChangeStatus" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<section class="view" id="view-analytics">
+  <div class="page-heading">
+    <div><div class="eyebrow">WORKSPACE INSIGHTS</div><h1>Analytics</h1>
+      <div class="subtitle">Review activity and engineering feedback in the selected workspace.</div></div>
+    <button class="secondary" id="refreshAnalyticsButton" type="button">Refresh analytics</button>
+  </div>
+  <div class="notice" id="analyticsWorkspaceNotice">Analytics are scoped to your currently selected workspace.</div>
+  <div class="analytics-grid">
+    <div class="analytics-card"><div class="stat-label">Reviews saved</div><div class="stat-value" id="analyticsReviewCount">—</div><div class="stat-note">Total reviews in PostgreSQL</div></div>
+    <div class="analytics-card"><div class="stat-label">Findings generated</div><div class="stat-value" id="analyticsFindingCount">—</div><div class="stat-note">Findings across saved reviews</div></div>
+    <div class="analytics-card"><div class="stat-label">Feedback submitted</div><div class="stat-value" id="analyticsFeedbackCount">—</div><div class="stat-note">Developer decisions saved</div></div>
+  </div>
+  <div class="panel">
+    <h2 class="panel-heading">Recent review activity</h2>
+    <p class="panel-description">The latest code reviews saved in this workspace.</p>
+    <div id="analyticsRecentReviews"><div class="empty">Analytics have not been loaded yet.</div></div>
+    <div class="account-actions"><button class="secondary" id="analyticsViewHistoryButton" type="button">View all review history</button></div>
+  </div>
+  <div class="account-status" id="analyticsStatus" role="status" aria-live="polite"></div>
+</section>
+
 </div>
 <footer class="footer">MergeMind · AI code review powered by Groq and Hindsight</footer>
 </div>
 </div>
 
 <script>
+
+let supabaseClient = null;
+let currentSession = null;
+let activeWorkspaceId = null;
+let activeWorkspace = null;
+let userWorkspaces = [];
+
+const WORKSPACE_STORAGE_KEY = "mergemind.activeWorkspace.v1";
+
+
+function showAuthGate(mode, message = "") {
+  document.getElementById("authGate")?.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "authGate";
+  overlay.innerHTML = `
+    <style>
+      #authGate{position:fixed;inset:0;z-index:99999;overflow:auto;
+        background:#f4f7fb;color:#18314e;font-family:"Segoe UI",Arial,sans-serif}
+      #authGate *{box-sizing:border-box}
+      .mm-auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+      .mm-hero{background:linear-gradient(145deg,#102b4b,#1769aa);
+        color:white;padding:clamp(30px,6vw,80px);display:flex;
+        flex-direction:column;justify-content:space-between;min-height:100vh}
+      .mm-brand{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:700}
+      .mm-logo{display:grid;place-items:center;width:43px;height:43px;
+        border-radius:12px;background:#ffffff24;border:1px solid #ffffff40;font-size:24px}
+      .mm-brand small{display:block;font-size:11px;color:#ccdef0;font-weight:400}
+      .mm-hero-content{max-width:490px;margin:65px 0}
+      .mm-eyebrow{font-size:11px;letter-spacing:2px;color:#a8d9ff;font-weight:700}
+      .mm-hero h1{font-size:clamp(36px,4vw,55px);line-height:1.12;
+        letter-spacing:-1.6px;color:white;margin:20px 0}
+      .mm-hero p{font-size:14px;color:#d0e1f1;line-height:1.8}
+      .mm-features{display:grid;gap:22px;margin-top:40px}
+      .mm-feature{display:flex;align-items:center;gap:13px}
+      .mm-feature-icon{width:38px;height:38px;border-radius:10px;
+        background:#ffffff20;display:grid;place-items:center;font-size:17px}
+      .mm-feature strong{display:block;font-size:13px}
+      .mm-feature span{display:block;color:#cadced;font-size:11px;margin-top:4px}
+      .mm-hero-footer{font-size:10px;letter-spacing:1px;color:#b8cde2}
+      .mm-main{display:flex;align-items:center;justify-content:center;
+        min-height:100vh;padding:42px 24px;background:#f8fafc}
+      .mm-card{width:100%;max-width:465px}
+      .mm-card h2{font-size:29px;letter-spacing:-.7px;margin:0 0 8px;color:#172c46}
+      .mm-desc{font-size:13px;line-height:1.7;color:#77869a;margin:0 0 26px}
+      .mm-step{font-size:10px;font-weight:700;color:#1769aa;
+        letter-spacing:1.5px;margin-bottom:14px}
+      .mm-form{display:grid;gap:16px}
+      .mm-field{display:grid;gap:7px}
+      .mm-field label{font-size:12px;color:#344c68;font-weight:650}
+      .mm-field input,.mm-field select{height:46px;width:100%;padding:11px 13px;
+        border:1px solid #dce4ed;border-radius:8px;background:white;
+        color:#18314e;font-size:13px;outline:none}
+      .mm-field input:focus,.mm-field select:focus{border-color:#267bb5;
+        box-shadow:0 0 0 3px #267bb51c}
+      .mm-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .mm-primary,.mm-secondary{width:100%;height:47px;border-radius:8px;
+        font-size:13px;font-weight:650;cursor:pointer}
+      .mm-primary{background:#1769aa;color:white;border:0}
+      .mm-primary:hover{background:#10558e}
+      .mm-primary:disabled{opacity:.6;cursor:wait}
+      .mm-secondary{background:white;color:#1769aa;border:1px solid #dce4ed}
+      .mm-switch{text-align:center;margin-top:22px;color:#77869a;font-size:12px}
+      .mm-link{border:0;background:none;color:#1769aa;font-size:12px;
+        font-weight:700;cursor:pointer}
+      .mm-status{min-height:20px;font-size:12px;line-height:1.6;
+        overflow-wrap:anywhere;color:#68778a}
+      .mm-status.error{color:#bb3843}
+      .mm-status.success{color:#16834a}
+      .mm-security{text-align:center;font-size:10px;color:#8997a8;margin-top:23px}
+      .mm-email{background:#edf5fc;border-radius:8px;padding:15px;
+        color:#205b8a;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+
+.mm-password-wrap{position:relative;width:100%}
+.mm-password-wrap input{padding-right:48px}
+.mm-password-toggle{position:absolute;right:7px;top:50%;
+  transform:translateY(-50%);width:36px;height:36px;
+  border:0;background:transparent;color:#68778a;cursor:pointer;
+  display:grid;place-items:center;border-radius:5px}
+.mm-password-toggle:hover{background:#edf3f9;color:#1769aa}
+.mm-password-toggle svg{width:19px;height:19px;fill:none;
+  stroke:currentColor;stroke-width:1.8;stroke-linecap:round;
+  stroke-linejoin:round}
+.mm-auth-back{border:0;background:transparent;color:#1769aa;
+  padding:0;margin-bottom:18px;font-size:12px;font-weight:650;
+  cursor:pointer}
+.mm-auth-back:hover{text-decoration:underline}
+
+      @media(max-width:850px){
+        .mm-auth{grid-template-columns:1fr}
+        .mm-hero{min-height:auto;padding:25px 30px}
+        .mm-hero-content{margin:32px 0}
+        .mm-hero h1{font-size:36px}
+        .mm-features{grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+        .mm-feature span{display:none}
+        .mm-main{min-height:auto;padding:40px 22px}
+      }
+      @media(max-width:480px){
+        .mm-hero{padding:22px}
+        .mm-hero-content{margin:28px 0}
+        .mm-hero h1{font-size:31px}
+        .mm-features{grid-template-columns:1fr}
+        .mm-feature span{display:block}
+        .mm-row{grid-template-columns:1fr}
+        .mm-main{padding:32px 18px}
+      }
+    </style>
+    <div class="mm-auth">
+      <section class="mm-hero">
+        <div class="mm-brand">
+          <div class="mm-logo">M</div>
+          <div>MergeMind<small>Intelligent code review</small></div>
+        </div>
+        <div class="mm-hero-content">
+          <div class="mm-eyebrow">ENGINEERING INTELLIGENCE PLATFORM</div>
+          <h1>Review smarter.<br>Build better.</h1>
+          <p>Bring AI-powered code analysis and your team's engineering
+          knowledge together. Make every review more meaningful.</p>
+          <div class="mm-features">
+            <div class="mm-feature"><div class="mm-feature-icon">?</div>
+              <div><strong>AI-powered code review</strong>
+              <span>Identify bugs, risks and improvements.</span></div></div>
+            <div class="mm-feature"><div class="mm-feature-icon">?</div>
+              <div><strong>Persistent team memory</strong>
+              <span>Learn from previous review decisions.</span></div></div>
+            <div class="mm-feature"><div class="mm-feature-icon">?</div>
+              <div><strong>Dedicated workspaces</strong>
+              <span>Keep each team's review history separate.</span></div></div>
+          </div>
+        </div>
+        <div class="mm-hero-footer">MERGEMIND ? INTELLIGENT DEVELOPMENT WORKFLOW</div>
+      </section>
+      <section class="mm-main">
+        <div class="mm-card" id="mmAuthCard"></div>
+      </section>
+    </div>`;
+
+  document.body.appendChild(overlay);
+  const card = overlay.querySelector("#mmAuthCard");
+
+  const status = (message, kind = "") => {
+    const node = card.querySelector("#mmAuthStatus");
+    if (node) {
+      node.textContent = message;
+      node.className = "mm-status " + kind;
+    }
+  };
+
+
+  const bindPasswordToggles = () => {
+    const eyeOpen = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>' +
+      '<circle cx="12" cy="12" r="3"/></svg>';
+
+    const eyeClosed = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>' +
+      '<path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7' +
+      'a13.7 13.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12' +
+      's3.6 7 10 7c1.3 0 2.5-.3 3.5-.8"/></svg>';
+
+    card.querySelectorAll(".mm-password-toggle").forEach(button => {
+      const input = document.getElementById(button.dataset.target);
+      if (!input) return;
+
+      const updateIcon = () => {
+        const visible = input.type === "text";
+        button.innerHTML = visible ? eyeClosed : eyeOpen;
+        button.setAttribute("aria-label",
+          visible ? "Hide password" : "Show password");
+        button.setAttribute("aria-pressed", String(visible));
+      };
+
+      button.addEventListener("click", () => {
+        input.type = input.type === "password" ? "text" : "password";
+        updateIcon();
+      });
+
+      updateIcon();
+    });
+  };
+
+  const go = url => window.location.assign(url);
+
+  if (mode === "auth") {
+    card.innerHTML = `
+      <div class="mm-step">ACCOUNT ACCESS</div>
+      <h2>Welcome back</h2>
+      <p class="mm-desc">Sign in to continue to your MergeMind workspace.</p>
+      <form class="mm-form" id="mmSignInForm">
+        <div class="mm-field"><label>Email address</label>
+          <input id="mmEmail" type="email" autocomplete="email"
+            placeholder="you@example.com" required></div>
+        <div class="mm-field"><label>Password</label>
+          <div class="mm-password-wrap">
+            <input id="mmPassword" type="password" autocomplete="current-password"
+              placeholder="Enter your password" required>
+            <button type="button" class="mm-password-toggle"
+              data-target="mmPassword" aria-label="Show password"></button>
+          </div></div>
+        <button class="mm-primary" id="mmSignInButton">Sign in to MergeMind</button>
+        <p class="mm-status" id="mmAuthStatus" aria-live="polite"></p>
+      </form>
+      <div class="mm-switch">New to MergeMind?
+        <button class="mm-link" id="mmSignupLink">Create an account</button></div>
+      <div class="mm-security">Secure email authentication ? Protected workspaces</div>`;
+
+    bindPasswordToggles();
+    card.querySelector("#mmSignupLink").onclick = () => go("/signup");
+
+    card.querySelector("#mmSignInForm").onsubmit = async event => {
+      event.preventDefault();
+      const email = card.querySelector("#mmEmail").value.trim();
+      const password = card.querySelector("#mmPassword").value;
+      const submit = card.querySelector("#mmSignInButton");
+
+      submit.disabled = true;
+      submit.textContent = "Signing in...";
+      try {
+        const {data,error} = await supabaseClient.auth.signInWithPassword({email,password});
+        if (error) throw error;
+        await enterAuthenticatedApplication(data.session);
+      } catch(error) {
+        status(error.message,"error");
+      } finally {
+        submit.disabled = false;
+        submit.textContent = "Sign in to MergeMind";
+      }
+    };
+  }
+
+  else if (mode === "signup") {
+    card.innerHTML = `
+      <button class="mm-auth-back" id="mmSignupBack" type="button">
+        ? Back to sign in
+      </button>
+      <div class="mm-step">CREATE YOUR ACCOUNT ? STEP 1 OF 2</div>
+      <h2>Create your account</h2>
+      <p class="mm-desc">Set up your profile and join your engineering workspace.</p>
+      <form class="mm-form" id="mmSignUpForm">
+        <div class="mm-field"><label>Full name</label>
+          <input id="mmFullName" maxlength="100" autocomplete="name"
+          placeholder="Your full name" required></div>
+        <div class="mm-field"><label>Email address</label>
+          <input id="mmEmail" type="email" autocomplete="email"
+          placeholder="you@example.com" required></div>
+        <div class="mm-row">
+          <div class="mm-field"><label>Password</label>
+            <div class="mm-password-wrap">
+              <input id="mmPassword" type="password" minlength="8"
+                autocomplete="new-password" placeholder="Minimum 8 characters" required>
+              <button type="button" class="mm-password-toggle"
+                data-target="mmPassword" aria-label="Show password"></button>
+            </div></div>
+          <div class="mm-field"><label>Confirm password</label>
+            <div class="mm-password-wrap">
+              <input id="mmConfirm" type="password" autocomplete="new-password"
+                placeholder="Repeat password" required>
+              <button type="button" class="mm-password-toggle"
+                data-target="mmConfirm" aria-label="Show password"></button>
+            </div></div>
+        </div>
+        <div class="mm-field"><label>What best describes you?</label>
+          <select id="mmAccountType" required>
+            <option value="">Select your status</option>
+            <option value="student">Student</option>
+            <option value="employed">Employed / Working professional</option>
+            <option value="other">Other</option>
+          </select></div>
+        <div class="mm-field"><label id="mmOrgLabel">College / company</label>
+          <input id="mmOrganization" maxlength="150"
+            placeholder="College or company name"></div>
+        <div class="mm-field"><label id="mmDetailLabel">Course / designation</label>
+          <input id="mmDetail" maxlength="150"
+            placeholder="For example: B.Tech CSE / Developer"></div>
+        <button class="mm-primary" id="mmSignUpButton">Create my account</button>
+        <p class="mm-status" id="mmAuthStatus" aria-live="polite"></p>
+      </form>
+      <div class="mm-switch">Already have an account?
+        <button class="mm-link" id="mmSigninLink">Sign in</button></div>
+      <div class="mm-security">Your email will be verified before first sign-in</div>`;
+
+    bindPasswordToggles();
+    card.querySelector("#mmSignupBack").onclick = () => go("/");
+    card.querySelector("#mmSigninLink").onclick = () => go("/");
+
+    const type = card.querySelector("#mmAccountType");
+    const org = card.querySelector("#mmOrganization");
+    const detail = card.querySelector("#mmDetail");
+
+    type.onchange = () => {
+      const student = type.value === "student";
+      const employed = type.value === "employed";
+      card.querySelector("#mmOrgLabel").textContent =
+        student ? "College / university" :
+        employed ? "Company / organization" : "Organization (optional)";
+      card.querySelector("#mmDetailLabel").textContent =
+        student ? "Course / year" :
+        employed ? "Job title / designation" : "About you (optional)";
+      org.placeholder = student ? "Your institution" :
+        employed ? "Your company" : "Organization, if applicable";
+      detail.placeholder = student ? "B.Tech CSE, Final year" :
+        employed ? "Software Developer" : "Your role or interests";
+      org.required = student || employed;
+    };
+
+    card.querySelector("#mmSignUpForm").onsubmit = async event => {
+      event.preventDefault();
+
+      const fullName = card.querySelector("#mmFullName").value.trim();
+      const email = card.querySelector("#mmEmail").value.trim();
+      const password = card.querySelector("#mmPassword").value;
+      const confirm = card.querySelector("#mmConfirm").value;
+      const accountType = type.value;
+      const organization = org.value.trim();
+      const roleOrCourse = detail.value.trim();
+      const submit = card.querySelector("#mmSignUpButton");
+
+      if (!fullName || !email || !accountType) {
+        status("Complete your name, email and profile type.","error"); return;
+      }
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+      if (!emailPattern.test(email) || email.length > 254) {
+        status("Enter a valid email address, such as name@gmail.com.","error");
+        return;
+      }
+      if (password.length < 8) {
+        status("Use a password with at least 8 characters.","error"); return;
+      }
+      if (password !== confirm) {
+        status("Passwords do not match.","error"); return;
+      }
+      if ((accountType === "student" || accountType === "employed") && !organization) {
+        status("Enter your college or company name.","error"); return;
+      }
+
+      submit.disabled = true;
+      submit.textContent = "Creating account...";
+      try {
+        const {data,error} = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin + "/",
+            data: {
+              full_name: fullName,
+              account_type: accountType,
+              organization,
+              role_or_course: roleOrCourse
+            }
+          }
+        });
+        if (error) throw error;
+
+        if (data.session) {
+          await enterAuthenticatedApplication(data.session);
+        } else {
+          showAuthGate("verify",email);
+        }
+      } catch(error) {
+        status(error.message,"error");
+        submit.disabled = false;
+        submit.textContent = "Create my account";
+      }
+    };
+  }
+
+  else if (mode === "verify") {
+    card.innerHTML = `
+      <div style="font-size:42px;margin-bottom:18px">?</div>
+      <div class="mm-step">CREATE YOUR ACCOUNT ? STEP 2 OF 2</div>
+      <h2>Check your inbox</h2>
+      <p class="mm-desc">We've sent a verification link to your email address.
+      Confirm it to activate your MergeMind account.</p>
+      <div class="mm-email" id="mmVerifyEmail"></div>
+      <p class="mm-desc" style="margin-top:20px">Open the email and select
+      <strong>Confirm your email</strong>. Then return here and sign in.
+      Check your spam folder if you cannot find the message.</p>
+      <p class="mm-status" id="mmAuthStatus" aria-live="polite"></p>`;
+
+    card.querySelector("#mmVerifyEmail").textContent = message;
+
+    const resend = document.createElement("button");
+    resend.className = "mm-primary";
+    resend.textContent = "Resend verification email";
+    resend.onclick = async () => {
+      try {
+        status("Sending verification email...");
+        const {error} = await supabaseClient.auth.resend({
+          type:"signup",email:message
+        });
+        if (error) throw error;
+        status("Verification email sent. Check your inbox.","success");
+      } catch(error) {
+        status(error.message,"error");
+      }
+    };
+    card.appendChild(resend);
+
+    const back = document.createElement("button");
+    back.className = "mm-secondary";
+    back.style.marginTop = "12px";
+    back.textContent = "Return to sign in";
+    back.onclick = () => go("/");
+    card.appendChild(back);
+  }
+
+  else if (mode === "workspace") {
+    card.innerHTML = `
+      <div class="mm-step">GET STARTED</div>
+      <h2>Create your workspace</h2>
+      <p class="mm-desc">Set up a workspace for your code reviews.</p>
+      <form class="mm-form" id="mmWorkspaceForm">
+        <div class="mm-field"><label>Workspace name</label>
+          <input id="mmWorkspaceName" maxlength="100"
+          placeholder="Engineering Team" required></div>
+        <button class="mm-primary">Create workspace</button>
+        <p class="mm-status" id="mmAuthStatus" aria-live="polite"></p>
+      </form>`;
+
+    card.querySelector("#mmWorkspaceForm").onsubmit = async event => {
+      event.preventDefault();
+      const name = card.querySelector("#mmWorkspaceName").value.trim();
+      try {
+        const result = await apiRequest("/api/workspaces", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({name})
+        });
+        await loadAuthenticatedWorkspaces(result.workspace_id);
+        if (result.memory_status === "provision_pending") {
+          alert("Workspace created, but memory provisioning is pending.");
+        }
+      } catch(error) {
+        status(error.message,"error");
+      }
+    };
+  }
+}
+
+
+function mountWorkspaceControls() {
+  const header = document.querySelector(".topbar");
+  if (!header || document.getElementById("workspaceControls")) return;
+
+  const controls = document.createElement("div");
+  controls.id = "workspaceControls";
+  controls.style.cssText =
+    "display:flex;align-items:center;gap:8px;flex-wrap:wrap;";
+
+  const selector = document.createElement("select");
+  selector.id = "workspaceSelector";
+  selector.style.cssText =
+    "max-width:190px;padding:8px;border:1px solid #d6dee8;" +
+    "border-radius:6px;background:white;font-size:12px;";
+
+  selector.addEventListener("change", () => {
+    const selected = userWorkspaces.find(
+      item => String(item.id) === selector.value
+    );
+    if (!selected) return;
+
+    activeWorkspace = selected;
+    activeWorkspaceId = String(selected.id);
+    localStorage.setItem(WORKSPACE_STORAGE_KEY, activeWorkspaceId);
+
+    loadStats();
+    loadHistory(true);
+  });
+
+  const createButton = document.createElement("button");
+  createButton.textContent = "New workspace";
+  createButton.style.cssText =
+    "padding:8px;border:1px solid #d6dee8;border-radius:6px;" +
+    "background:white;font-size:11px;cursor:pointer;";
+
+  createButton.addEventListener("click", async () => {
+    const name = prompt("Enter a name for the new workspace:");
+    if (!name || !name.trim()) return;
+
+    try {
+      const result = await apiRequest("/api/workspaces", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: name.trim()})
+      });
+
+      await loadAuthenticatedWorkspaces(result.workspace_id);
+
+      if (result.memory_status === "provision_pending") {
+        alert("Workspace created, but memory provisioning is pending.");
+      }
+    } catch (error) {
+      alert("Could not create workspace: " + error.message);
+    }
+  });
+
+  controls.append(selector, createButton);
+  const profileArea = header.querySelector(".profile-area");
+  if (profileArea) header.insertBefore(controls, profileArea);
+  else header.appendChild(controls);
+}
+
+async function loadAuthenticatedWorkspaces(preferredId = null) {
+  const result = await apiRequest("/api/workspaces");
+  userWorkspaces = result.workspaces || [];
+
+  if (!userWorkspaces.length) {
+    showAuthGate(
+      "workspace",
+      "Your account is authenticated. Create a workspace to continue."
+    );
+    return;
+  }
+
+  const storedId = localStorage.getItem(WORKSPACE_STORAGE_KEY);
+  const selected = userWorkspaces.find(
+    item => String(item.id) === String(preferredId || storedId)
+  ) || userWorkspaces[0];
+
+  activeWorkspace = selected;
+  activeWorkspaceId = String(selected.id);
+  localStorage.setItem(WORKSPACE_STORAGE_KEY, activeWorkspaceId);
+
+  mountWorkspaceControls();
+
+  const selector = document.getElementById("workspaceSelector");
+  selector.replaceChildren();
+
+  userWorkspaces.forEach(item => {
+    const option = document.createElement("option");
+    option.value = String(item.id);
+    option.textContent = item.name + " (" + item.role + ")";
+    selector.appendChild(option);
+  });
+  selector.value = activeWorkspaceId;
+
+  document.getElementById("authGate")?.remove();
+  showView("dashboard");
+}
+
+
+let currentProfileUser = null;
+
+function renderAuthenticatedProfile(user) {
+  if (!user) return;
+  currentProfileUser = user;
+  const metadata = user.user_metadata || {};
+  const email = user.email || "";
+  const fullName = String(metadata.full_name || metadata.name || email.split("@")[0] || "Account").trim();
+  const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2)
+    .map(part => part.charAt(0).toUpperCase()).join("") || "U";
+
+  const nameNode = document.getElementById("profileName");
+  const emailNode = document.getElementById("profileEmail");
+  const menuNameNode = document.getElementById("profileMenuName");
+  const avatarNode = document.getElementById("profileAvatar");
+  if (nameNode) nameNode.textContent = fullName;
+  if (emailNode) emailNode.textContent = email;
+  if (menuNameNode) menuNameNode.textContent = fullName;
+  if (avatarNode) avatarNode.textContent = initials;
+
+  const currentEmailInput = document.getElementById("profileCurrentEmail");
+  if (currentEmailInput) currentEmailInput.value = email;
+  populateProfileForm(user);
+}
+
+function populateProfileForm(user = currentProfileUser) {
+  if (!user) return;
+  const metadata = user.user_metadata || {};
+  const values = {
+    profileFullNameInput: metadata.full_name || metadata.name || "",
+    profileAccountTypeInput: metadata.account_type || "other",
+    profileOrganizationInput: metadata.organization || "",
+    profileRoleInput: metadata.role_or_course || ""
+  };
+  Object.entries(values).forEach(([id, value]) => {
+    const node = document.getElementById(id);
+    if (node) node.value = value;
+  });
+  updateProfileFieldLabels();
+  setProfileEditMode(false);
+}
+
+function updateProfileFieldLabels() {
+  const type = document.getElementById("profileAccountTypeInput")?.value || "other";
+  const orgLabel = document.getElementById("profileOrganizationFieldLabel");
+  const roleLabel = document.getElementById("profileRoleFieldLabel");
+  if (orgLabel) orgLabel.textContent = type === "student" ? "College / university" : type === "employed" ? "Company / organization" : "Organization";
+  if (roleLabel) roleLabel.textContent = type === "student" ? "Course / year" : type === "employed" ? "Job title / designation" : "Role / interests";
+}
+
+function setProfileEditMode(enabled) {
+  ["profileFullNameInput", "profileAccountTypeInput", "profileOrganizationInput", "profileRoleInput"]
+    .forEach(id => {
+      const node = document.getElementById(id);
+      if (node) node.disabled = !enabled;
+    });
+  const actions = document.getElementById("profileEditActions");
+  const editButton = document.getElementById("profileEditButton");
+  if (actions) actions.hidden = !enabled;
+  if (editButton) editButton.hidden = enabled;
+}
+
+function setAccountStatus(id, message, kind = "") {
+  const node = document.getElementById(id);
+  if (!node) return;
+  node.textContent = message;
+  node.className = "account-status" + (kind ? " " + kind : "");
+}
+
+async function saveProfileDetails(event) {
+  event.preventDefault();
+  if (!currentProfileUser) return;
+  const fullName = document.getElementById("profileFullNameInput").value.trim();
+  const accountType = document.getElementById("profileAccountTypeInput").value;
+  const organization = document.getElementById("profileOrganizationInput").value.trim();
+  const roleOrCourse = document.getElementById("profileRoleInput").value.trim();
+  if (!fullName) return setAccountStatus("profileStatus", "Enter your full name.", "error");
+  if (!["student", "employed", "other"].includes(accountType)) return setAccountStatus("profileStatus", "Choose a valid account type.", "error");
+  if ((accountType === "student" || accountType === "employed") && !organization) {
+    return setAccountStatus("profileStatus", "Enter your college or company name.", "error");
+  }
+
+  const button = document.getElementById("profileSaveButton");
+  button.disabled = true;
+  button.textContent = "Saving...";
+  setAccountStatus("profileStatus", "Saving your profile...");
+  try {
+    const {data, error} = await supabaseClient.auth.updateUser({data: {
+      full_name: fullName,
+      account_type: accountType,
+      organization,
+      role_or_course: roleOrCourse
+    }});
+    if (error) throw error;
+    if (!data.user) throw new Error("Supabase did not return the updated user profile.");
+    renderAuthenticatedProfile(data.user);
+    setAccountStatus("profileStatus", "Your profile has been saved.", "success");
+  } catch (error) {
+    setAccountStatus("profileStatus", error.message || "Could not save your profile.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save changes";
+  }
+}
+
+async function requestEmailChange(event) {
+  event.preventDefault();
+  if (!currentProfileUser) return;
+  const newEmail = document.getElementById("profileNewEmail").value.trim();
+  const currentEmail = currentProfileUser.email || "";
+  if (!newEmail || !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(newEmail)) {
+    return setAccountStatus("emailChangeStatus", "Enter a valid email address.", "error");
+  }
+  if (newEmail.toLowerCase() === currentEmail.toLowerCase()) {
+    return setAccountStatus("emailChangeStatus", "This is already your current email address.", "error");
+  }
+  const button = document.getElementById("profileChangeEmailButton");
+  button.disabled = true;
+  button.textContent = "Sending confirmation...";
+  try {
+    const {error} = await supabaseClient.auth.updateUser({email: newEmail});
+    if (error) throw error;
+    setAccountStatus("emailChangeStatus", "Email change requested. Follow the confirmation link or links sent by Supabase before the new address becomes your sign-in email.", "success");
+    document.getElementById("profileNewEmail").value = "";
+  } catch (error) {
+    setAccountStatus("emailChangeStatus", error.message || "Could not request the email change.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Change email";
+  }
+}
+
+async function changeAccountPassword(event) {
+  event.preventDefault();
+  if (!currentProfileUser?.email) return;
+  const currentPassword = document.getElementById("profileCurrentPassword").value;
+  const newPassword = document.getElementById("profileNewPassword").value;
+  const confirmPassword = document.getElementById("profileConfirmPassword").value;
+  if (!currentPassword || !newPassword || !confirmPassword) {
+    return setAccountStatus("passwordChangeStatus", "Complete all three password fields.", "error");
+  }
+  if (newPassword.length < 8) {
+    return setAccountStatus("passwordChangeStatus", "Your new password must contain at least 8 characters.", "error");
+  }
+  if (newPassword !== confirmPassword) {
+    return setAccountStatus("passwordChangeStatus", "The new password and confirmation do not match.", "error");
+  }
+  if (newPassword === currentPassword) {
+    return setAccountStatus("passwordChangeStatus", "Choose a password different from your current password.", "error");
+  }
+
+  const button = document.getElementById("profileChangePasswordButton");
+  button.disabled = true;
+  button.textContent = "Updating...";
+  try {
+    const {error: reauthError} = await supabaseClient.auth.signInWithPassword({
+      email: currentProfileUser.email,
+      password: currentPassword
+    });
+    if (reauthError) throw new Error("Current password is incorrect. Please try again.");
+    const {error} = await supabaseClient.auth.updateUser({password: newPassword});
+    if (error) throw error;
+    document.getElementById("profilePasswordForm").reset();
+    setAccountStatus("passwordChangeStatus", "Your password has been updated successfully.", "success");
+  } catch (error) {
+    setAccountStatus("passwordChangeStatus", error.message || "Could not update your password.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Update password";
+  }
+}
+
+function loadProfilePage() {
+  if (currentProfileUser) populateProfileForm(currentProfileUser);
+}
+
+function bindAccountPasswordToggles() {
+  const eyeOpen = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const eyeClosed = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a13.7 13.7 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.5-.8"/></svg>';
+  document.querySelectorAll(".account-password-toggle").forEach(button => {
+    const input = document.getElementById(button.dataset.passwordTarget);
+    if (!input || button.dataset.bound === "true") return;
+    button.dataset.bound = "true";
+    const render = () => {
+      const visible = input.type === "text";
+      button.innerHTML = visible ? eyeClosed : eyeOpen;
+      button.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+    };
+    button.addEventListener("click", () => {
+      input.type = input.type === "password" ? "text" : "password";
+      render();
+    });
+    render();
+  });
+}
+
+async function loadAnalytics() {
+  const status = document.getElementById("analyticsStatus");
+  const recent = document.getElementById("analyticsRecentReviews");
+  if (!status || !recent) return;
+  status.textContent = "Loading workspace analytics from PostgreSQL...";
+  recent.replaceChildren(element("div", "empty", "Loading recent reviews..."));
+  try {
+    const [stats, reviewData] = await Promise.all([
+      apiRequest("/api/stats"),
+      apiRequest("/api/reviews?limit=5&offset=0")
+    ]);
+    document.getElementById("analyticsReviewCount").textContent = stats.review_count ?? 0;
+    document.getElementById("analyticsFindingCount").textContent = stats.finding_count ?? 0;
+    document.getElementById("analyticsFeedbackCount").textContent = stats.feedback_count ?? 0;
+    recent.replaceChildren();
+    const reviews = Array.isArray(reviewData.reviews) ? reviewData.reviews : [];
+    if (!reviews.length) {
+      recent.appendChild(element("div", "empty", "No saved reviews in this workspace yet."));
+    } else {
+      reviews.forEach(review => {
+        const row = element("div", "analytics-activity-row");
+        const left = element("div", "");
+        left.appendChild(element("strong", "", review.filename || "Code review"));
+        left.appendChild(element("div", "meta", review.document_id ? "Review ID: " + review.document_id : "Saved review"));
+        const dateValue = review.created_at ? new Date(review.created_at) : null;
+        const dateText = dateValue && !Number.isNaN(dateValue.getTime()) ? dateValue.toLocaleString() : "Date unavailable";
+        row.append(left, element("span", "", dateText));
+        recent.appendChild(row);
+      });
+    }
+    status.textContent = "Analytics loaded from PostgreSQL for the selected workspace.";
+  } catch (error) {
+    recent.replaceChildren(element("div", "empty", "Could not load recent review activity."));
+    status.textContent = "Could not load analytics: " + error.message;
+  }
+}
+
+async function enterAuthenticatedApplication(session) {
+  if (!session?.access_token) {
+    showAuthGate("auth", "A valid login session was not returned.");
+    return;
+  }
+
+  currentSession = session;
+  renderAuthenticatedProfile(session.user);
+
+  try {
+    await loadAuthenticatedWorkspaces();
+  } catch (error) {
+    showAuthGate(
+      "auth",
+      "Signed in, but workspace loading failed: " + error.message
+    );
+  }
+}
+
+async function initializeAuth() {
+  try {
+    const response = await fetch("/api/config");
+    const config = await response.json();
+
+    if (!response.ok) {
+      throw new Error(config.detail || "Supabase configuration is unavailable.");
+    }
+
+    if (!window.supabase?.createClient) {
+      throw new Error("Supabase browser SDK could not be loaded.");
+    }
+
+    supabaseClient = window.supabase.createClient(
+      config.supabase_url,
+      config.supabase_publishable_key
+    );
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      currentSession = session;
+
+      if (event === "SIGNED_OUT") {
+        activeWorkspaceId = null;
+        activeWorkspace = null;
+        userWorkspaces = [];
+        localStorage.removeItem(WORKSPACE_STORAGE_KEY);
+        document.getElementById("workspaceControls")?.remove();
+        showAuthGate("auth", "You have signed out.");
+      }
+    });
+
+    const {data, error} = await supabaseClient.auth.getSession();
+    if (error) throw error;
+
+    if (data.session) {
+      if (window.location.pathname === "/signup") {
+        window.location.replace("/");
+        return;
+      }
+      await enterAuthenticatedApplication(data.session);
+    } else {
+      showAuthGate(
+        window.location.pathname === "/signup" ? "signup" : "auth"
+      );
+    }
+  } catch (error) {
+    showAuthGate(
+      "auth",
+      "Authentication setup failed: " + error.message
+    );
+  }
+}
+
 let currentDocumentId = "";
 let currentFilename = "";
 let historyOffset = 0;
@@ -276,19 +1330,51 @@ function element(tag, className, text) {
   return node;
 }
 
-function showView(name) {
+function showView(name, options = {}) {
+  const allowedViews = ["dashboard", "review", "memory", "history", "settings", "profile", "analytics"];
+  if (!allowedViews.includes(name)) return;
+
+  if (options.history !== false && window.location.hash !== "#" + name) {
+    window.history.pushState({mergeMindView: name}, "", "#" + name);
+  }
+
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-  document.querySelectorAll(".nav-button").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  document.querySelectorAll(".nav-button").forEach(b =>
+    b.classList.toggle("active", b.dataset.view === name)
+  );
+
   const target = document.getElementById("view-" + name);
   if (target) target.classList.add("active");
-  const labels = {dashboard:"Dashboard",review:"Code review",memory:"Team memory",history:"Review history",settings:"Settings"};
+
+  const labels = {
+    dashboard: "Dashboard",
+    review: "Code review",
+    memory: "Team memory",
+    history: "Review history",
+    settings: "Settings",
+    profile: "Profile",
+    analytics: "Analytics"
+  };
+
   document.getElementById("breadcrumb").textContent = labels[name] || "Dashboard";
+
+  const backButton = document.getElementById("appBackButton");
+  if (backButton) {
+    backButton.disabled = name === "dashboard";
+    backButton.title = name === "dashboard" ? "Dashboard" : "Go to previous page";
+  }
 
   if (name === "dashboard") loadStats();
   if (name === "history") loadHistory(true);
-  if (name === "settings") { loadPreferences(); loadServiceStatus(); }
+  if (name === "settings") {
+    loadPreferences();
+    loadServiceStatus();
+  }
+  if (name === "profile") loadProfilePage();
+  if (name === "analytics") loadAnalytics();
   if (name === "memory" && !document.getElementById("memoryResults").childElementCount) {
-    document.getElementById("memoryStatus").textContent = "Enter a question above to search retained team memories.";
+    document.getElementById("memoryStatus").textContent =
+      "Enter a question above to search retained team memories.";
   }
 }
 
@@ -296,15 +1382,112 @@ document.querySelectorAll(".nav-button").forEach(button => {
   button.addEventListener("click", () => showView(button.dataset.view));
 });
 
+// Account menu: Profile, Analytics, Settings and Sign out.
+(() => {
+  const area = document.getElementById("profileArea");
+  const trigger = document.getElementById("profileMenuButton");
+  const dropdown = document.getElementById("profileDropdown");
+  if (!area || !trigger || !dropdown) return;
+
+  const closeMenu = () => {
+    dropdown.classList.remove("open");
+    trigger.setAttribute("aria-expanded", "false");
+  };
+
+  trigger.addEventListener("click", event => {
+    event.stopPropagation();
+    const open = dropdown.classList.toggle("open");
+    trigger.setAttribute("aria-expanded", String(open));
+  });
+
+  dropdown.addEventListener("click", async event => {
+    const item = event.target.closest("[data-account-action]");
+    if (!item) return;
+    const action = item.dataset.accountAction;
+    closeMenu();
+    if (["profile", "analytics", "settings"].includes(action)) {
+      showView(action);
+      return;
+    }
+    if (action === "signout") {
+      item.disabled = true;
+      try {
+        const {error} = await supabaseClient.auth.signOut();
+        if (error) throw error;
+      } catch (error) {
+        alert("Could not sign out: " + error.message);
+        item.disabled = false;
+      }
+    }
+  });
+
+  document.addEventListener("click", event => {
+    if (!area.contains(event.target)) closeMenu();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeMenu();
+      trigger.focus();
+    }
+  });
+})();
+
+// Profile editing and account security.
+document.getElementById("profileEditButton")?.addEventListener("click", () => {
+  setProfileEditMode(true);
+  setAccountStatus("profileStatus", "Edit your details and save when finished.");
+});
+document.getElementById("profileCancelButton")?.addEventListener("click", () => {
+  populateProfileForm(currentProfileUser);
+  setAccountStatus("profileStatus", "Changes discarded.");
+});
+document.getElementById("profileAccountTypeInput")?.addEventListener("change", updateProfileFieldLabels);
+document.getElementById("profileDetailsForm")?.addEventListener("submit", saveProfileDetails);
+document.getElementById("profileEmailForm")?.addEventListener("submit", requestEmailChange);
+document.getElementById("profilePasswordForm")?.addEventListener("submit", changeAccountPassword);
+bindAccountPasswordToggles();
+
+document.getElementById("refreshAnalyticsButton")?.addEventListener("click", loadAnalytics);
+document.getElementById("analyticsViewHistoryButton")?.addEventListener("click", () => showView("history"));
+
+
+window.addEventListener("popstate", event => {
+  const route = event.state?.mergeMindView ||
+    window.location.hash.replace(/^#/, "") || "dashboard";
+  showView(route, {history: false});
+});
+
+document.getElementById("appBackButton")?.addEventListener("click", () => {
+  if (window.history.state?.mergeMindView && window.history.length > 1) {
+    window.history.back();
+  } else {
+    showView("dashboard");
+  }
+});
+
 async function apiRequest(url, options = {}) {
-  const response = await fetch(url, options);
+  const headers = new Headers(options.headers || {});
+
+  if (currentSession?.access_token) {
+    headers.set("Authorization", "Bearer " + currentSession.access_token);
+  }
+
+  if (activeWorkspaceId) {
+    headers.set("X-Workspace-ID", activeWorkspaceId);
+  }
+
+  const response = await fetch(url, {...options, headers});
   let data;
   try { data = await response.json(); }
   catch { throw new Error("The server returned an unreadable response."); }
+
   if (!response.ok) {
-    const detail = typeof data.detail === "string" ? data.detail : "Request failed.";
+    const detail = typeof data.detail === "string"
+      ? data.detail
+      : "Request failed.";
     throw new Error(detail);
   }
+
   return data;
 }
 
@@ -713,7 +1896,7 @@ document.getElementById("memoryQuery").addEventListener("keydown", event => {
 });
 
 loadPreferences();
-loadStats();
+initializeAuth();
 </script>
 </body>
 </html>
